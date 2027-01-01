@@ -125,7 +125,20 @@
     const faces=[];for(const p of layout)mesh(p,faces,layout);
     const drawable=[];
     for(const f of faces){let norm=cross(sub(f.v[1],f.v[0]),sub(f.v[2],f.v[0])),nl=Math.hypot(...norm);if(nl<.00001)continue;norm=norm.map(n=>n/nl);if(dot(norm,P.cam)<.0001)continue;const v=f.v.map(proj),depth=v.reduce((s,p)=>s+p[2],0)/v.length;const light=.79+Math.max(0,dot(norm,[-.28,.85,.43]))*.27;drawable.push({...f,p:v,depth,light,norm})}
-    drawable.sort((a,b)=>a.depth-b.depth);
+    // A mounted child's visible surfaces must be above those of its supporting part.
+    // Preserve the ordinary depth ordering among unrelated parts.
+    const maxDepth=new Map(),parentById=new Map(layout.map(p=>[p.id,p.parent]));
+    for(const f of drawable)maxDepth.set(f.id,Math.max(maxDepth.get(f.id)??-Infinity,f.depth));
+    const floors=new Map(),tops=new Map();
+    function endDepth(id,seen=new Set()){
+      if(tops.has(id))return tops.get(id);
+      if(seen.has(id))return maxDepth.get(id)??-Infinity;
+      seen.add(id);const parent=parentById.get(id);
+      const floor=parent?endDepth(parent,seen)+.0001:-Infinity;
+      floors.set(id,floor);const top=Math.max(maxDepth.get(id)??-Infinity,floor);tops.set(id,top);return top;
+    }
+    for(const p of layout)endDepth(p.id);
+    drawable.sort((a,b)=>Math.max(a.depth,floors.get(a.id)??-Infinity)-Math.max(b.depth,floors.get(b.id)??-Infinity)||a.depth-b.depth);
     const hitFaces=[];
     for(const f of drawable){
       const isSel=f.id===selected, color=shade(f.color,f.light),outline=isSel?'rgba(163,82,63,.48)':rgba(shade(color,.83),f.alpha*.52);

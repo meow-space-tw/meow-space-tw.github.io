@@ -57,7 +57,7 @@
   @media(max-width:420px){#inquiryDialog{padding:20px}.inquiry-confirmation .dialog-actions{gap:8px}.inquiry-confirmation .dialog-actions>*{min-width:0;padding:10px 12px;font-size:13px}}
 </style>
 <link rel="stylesheet" href="v15.css?v=2.0.0">
-<link rel="stylesheet" href="builder.css?v=2.1.0">
+<link rel="stylesheet" href="builder.css?v=2.1.1">
 </head>
 <body>
 <div class="topline">Meow Space 模組化貓家具｜為你和貓咪的日常多留一點空間</div>
@@ -221,9 +221,9 @@
 <dialog id="cartDialog"><div class="dialog-head"><h2>我的購物車</h2><button class="close" aria-label="關閉購物車" data-close>×</button></div><p class="notice">這是購物流程展示，不會收款、建立真實訂單或寄送商品。</p><div id="cartContent"></div><div class="dialog-actions"><button class="btn full" id="previewOrder">查看選購摘要</button></div></dialog>
 <dialog id="inquiryDialog"><form id="inquiryForm"><div class="dialog-head"><h2>選購諮詢</h2><button class="close" type="button" aria-label="關閉諮詢" data-close>×</button></div><div id="inquiryFields"><p class="notice">選擇需求後即可產生諮詢摘要。目前尚未連接客服系統。</p><label class="form-label" for="needs">想了解的方案</label><select class="form-field" id="needs"><option>基本套組</option><option>豪華套組</option><option>單件零件與配件</option><option>客製化配置</option><option>自由組裝</option><option>未確定配置</option></select><label class="form-label" for="cats">家中貓咪數量</label><select class="form-field" id="cats"><option>1 隻</option><option>2 隻</option><option>3 隻以上</option></select><label class="form-label" for="space">空間需求（選填）</label><input class="form-field" id="space" placeholder="例如：套房、牆角、希望方便搬家" maxlength="120"><div class="dialog-actions"><button class="btn full" type="submit">產生諮詢摘要</button></div></div><section id="inquiryResult" class="inquiry-confirmation" hidden tabindex="-1" aria-labelledby="summaryHeading"><h3 id="summaryHeading">✓ 諮詢摘要已產生</h3><p style="font-size:13px;color:var(--muted);margin:0">以下是你選擇的需求，可直接複製摘要保存。</p><dl class="inquiry-summary"><div><dt>選購方案</dt><dd id="summaryNeeds"></dd></div><div><dt>貓咪數量</dt><dd id="summaryCats"></dd></div><div><dt>空間需求</dt><dd id="summarySpace"></dd></div></dl><p class="notice">本摘要尚未傳送至客服，目前僅供選購展示及自行保存。</p><div class="dialog-actions"><button class="btn secondary" type="button" id="editInquiry">返回修改</button><button class="btn" type="button" id="copyInquiry">複製摘要</button></div><p id="copyStatus" role="status" aria-live="polite"></p></section></form></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="builder-model.js?v=2.1.0"></script>
+<script src="builder-model.js?v=2.1.1"></script>
 <script src="builder-placement.js?v=2.1.0"></script>
 <script src="v15.js?v=2.0.0"></script>
-<script src="builder.js?v=2.1.0"></script>
+<script src="builder.js?v=2.1.1"></script>
 </body>
 </html>

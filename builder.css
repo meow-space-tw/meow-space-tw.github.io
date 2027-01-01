@@ -197,3 +197,17 @@ html:has(#assemblyDialog[open]){overflow:hidden}
 @media(min-width:651px) and (max-height:550px){
  .assembly-main{overflow-y:auto}.assembly-workspace{min-height:405px}.assembly-sidebar{min-height:405px}.assembly-head{padding-top:6px;padding-bottom:6px}
 }
+
+/* v2.1.1: give the fixed canvas more vertical space; preserve full grid at default zoom */
+@media(min-width:651px){
+ .assembly-head{padding-top:7px;padding-bottom:7px}
+ .assembly-head p{font-size:11px}
+ .assembly-workspace{grid-template-rows:minmax(0,1fr) 145px}
+ .assembly-palette-wrap{height:145px;grid-template-rows:18px 55px 48px 16px}
+ .assembly-palette{grid-auto-columns:75px}
+ .assembly-part canvas{max-height:33px}
+ .assembly-stage{grid-template-rows:auto minmax(0,1fr) 30px}
+ .assembly-stage-bottom{height:30px;min-height:30px;max-height:30px}
+ .assembly-foot{padding-top:5px;padding-bottom:5px}
+ .assembly-foot .preview-note{font-size:9px}
+}

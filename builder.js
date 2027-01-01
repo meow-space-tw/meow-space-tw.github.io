@@ -2,7 +2,7 @@
 'use strict';
 const A=globalThis.MeowAssembly,P=globalThis.MeowPlacement,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const dialog=$('#assemblyDialog'),canvas=$('#assemblyCanvas'),money=n=>'NT$ '+n.toLocaleString('zh-TW'),STORE='meow_assembly_v21';
-const defaultView=()=>({yaw:Math.PI*.22,zoom:1.06,top:false,panX:0,panY:0,full:false});
+const defaultView=()=>({yaw:Math.PI*.22,zoom:1.0,top:false,panX:0,panY:0,full:false});
 let items=[],selected=null,uid=0,view=defaultView(),scene=null,opener=null,undoStack=[],redoStack=[],drag=null,raf=0,family='base',migration='';
 try{const old=localStorage.getItem(STORE),raw=JSON.parse(old??localStorage.getItem('meow_assembly_v20')??'[]');const clean=A.sanitize(raw);if(old&&P.valid(clean))items=clean;else{const result=P.repair(raw);items=result.items;if(result.skipped.length)migration='舊草稿有 '+result.skipped.length+' 件無法合理承接；舊草稿仍保留，請重新加入。';}}catch{}
 uid=Math.max(0,...items.map(p=>p.id));
@@ -13,7 +13,7 @@ function remember(){undoStack.push(snapshot());if(undoStack.length>50)undoStack.
 function restore(s){items=s.items;selected=s.selected;refresh()}
 function undo(){if(!undoStack.length)return;redoStack.push(snapshot());restore(undoStack.pop());status('已復原')}
 function redo(){if(!redoStack.length)return;undoStack.push(snapshot());restore(redoStack.pop());status('已重做')}
-function bounds(){return view.full?A.BOUNDS:{x:3.3,z:2.4,y:4.15}}
+function bounds(){return view.full?A.BOUNDS:{x:A.GRID_X,z:A.GRID_Z,y:2.9}}
 function draw(){if(!dialog.open)return;scene=A.render(canvas,drag?.preview||items,view,selected,{bounds:bounds(),gridBounds:A.BOUNDS})}
 function renderSoon(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})}
 function mountText(p){const q=items.find(q=>q.id===p.parent);return q?'固定於 '+A.parts[q.type].name:'位於地面'}

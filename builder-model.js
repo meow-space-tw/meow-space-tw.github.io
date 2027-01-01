@@ -100,7 +100,8 @@
     if(!options.bounds){let top=Math.max(3.8,...layout.map(p=>p.y+parts[p.type].h));bounds={...bounds,y:top+.15}}
     const P=projection(W,H,view,bounds),proj=v=>P.project(v);
     if(options.grid!==false){
-      const x=bounds.x,z=bounds.z,g=[[-x,0,-z],[x,0,-z],[x,0,z],[-x,0,z]].map(proj);
+      const gridBounds=options.gridBounds||bounds;
+      const x=gridBounds.x,z=gridBounds.z,g=[[-x,0,-z],[x,0,-z],[x,0,z],[-x,0,z]].map(proj);
       poly(c,g,'#f4f0e7','#cbbfae',1.25);
       const startX=Math.ceil(-x*2)/2,startZ=Math.ceil(-z*2)/2;
       for(let n=startX;n<=x+.01;n+=.5)line(c,[[n,0,-z],[n,0,z]].map(proj),n%1===0?'#d1c8b9':'#e1d9cb',n%1===0?.85:.55);
@@ -113,14 +114,19 @@
     drawable.sort((a,b)=>a.depth-b.depth);
     const hitFaces=[];
     for(const f of drawable){
-      const isSel=f.id===selected, color=shade(f.color,f.light),outline=isSel?'rgba(163,82,63,.73)':rgba(shade(color,.83),f.alpha*.52);
-      poly(c,f.p,rgba(color,f.alpha),outline,isSel?1.05:.52);
+      const isSel=f.id===selected, color=shade(f.color,f.light),outline=isSel?'rgba(163,82,63,.48)':rgba(shade(color,.83),f.alpha*.52);
+      poly(c,f.p,rgba(color,f.alpha),outline,isSel?.75:.52);
       if(f.p.length===4&&P.sc>15&&f.alpha===1){
         const v=f.p,lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
         if(f.texture==='rope'){let count=Math.max(2,Math.round(Math.hypot(...sub(v[1],v[0]).slice(0,2))/4));for(let j=1;j<count;j++){let t=j/count;line(c,[lerp(v[0],v[1],t),lerp(v[3],v[2],t)],'rgba(94,66,37,.21)',.65)}}
         if(f.texture==='wood'&&options.texture!==false){for(let j=1;j<13;j++){let t=j/13;line(c,[lerp(v[0],v[1],t),lerp(v[3],v[2],t)],'rgba(126,87,50,.12)',.55)}}
       }
       hitFaces.push({id:f.id,p:f.p});
+    }
+    const active=layout.find(p=>p.id===selected);
+    if(active){
+      const d=footprint(active.type,active.rot),x=active.x,z=active.z,y=active.y+.015;
+      c.setLineDash([4,3]);poly(c,[[x-d.w/2,y,z-d.d/2],[x+d.w/2,y,z-d.d/2],[x+d.w/2,y,z+d.d/2],[x-d.w/2,y,z+d.d/2]].map(proj),null,'#a95146',1.4);c.setLineDash([]);
     }
     return {projection:P,hit(x,y){for(let i=hitFaces.length-1;i>=0;i--)if(hit(hitFaces[i].p,x,y))return hitFaces[i].id;return null}}
   }

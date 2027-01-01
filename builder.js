@@ -4,7 +4,7 @@
   const money=n=>'NT$ '+n.toLocaleString('zh-TW'), dialog=$('#assemblyDialog'), canvas=$('#assemblyCanvas');
   const STORE='meow_assembly_v20';
   const defaultView=()=>({yaw:Math.PI*.22,zoom:1.06,top:false,panX:0,panY:0});
-  let items=[],selected=null,uid=0,view=defaultView(),scene=null,opener=null,history=[],redo=[],drag=null,raf=0;
+  let items=[],selected=null,uid=0,view=defaultView(),scene=null,lastBounds=null,opener=null,history=[],redo=[],drag=null,raf=0;
   try{items=A.sanitize(JSON.parse(localStorage.getItem(STORE)||'[]'))}catch{}
   uid=Math.max(0,...items.map(p=>p.id));
   const getSelected=()=>items.find(p=>p.id===selected);
@@ -14,9 +14,16 @@
   function undo(){if(!history.length)return;redo.push(snapshot());restore(history.pop())}
   function redoChange(){if(!redo.length)return;history.push(snapshot());restore(redo.pop())}
   function save(){try{localStorage.setItem(STORE,JSON.stringify(items))}catch{}}
+  function fitBounds(){
+    if(!items.length)return{x:A.GRID_X,z:A.GRID_Z,y:.15};
+    let x=2.4,z=1.7,y=1.0;
+    for(const p of items){const d=A.footprint(p.type,p.rot);x=Math.max(x,Math.abs(p.x)+d.w/2+.18);z=Math.max(z,Math.abs(p.z)+d.d/2+.18);y=Math.max(y,p.y+d.h+.18)}
+    return{x,z,y};
+  }
   function draw(){
     if(!dialog.open)return;
-    scene=A.render(canvas,items,view,selected);
+    lastBounds=drag?.bounds||fitBounds();
+    scene=A.render(canvas,items,view,selected,{bounds:lastBounds,gridBounds:{x:A.GRID_X,z:A.GRID_Z}});
   }
   function renderSoon(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})}
   function updateSelection(){
@@ -35,6 +42,7 @@
     const q=A.quantities(items);
     $('#assemblyCount').textContent=items.length+' 件配件';
     $('#assemblyTotal').textContent=money(A.total(items));
+    $('#assemblySideTotal').textContent=money(A.total(items));
     $('#assemblyEmpty').hidden=items.length>0;
     $('#assemblyBuy').disabled=!items.length;
     $('#assemblyExport').disabled=!items.length;
@@ -42,6 +50,9 @@
     $('#assemblyList').innerHTML=items.length?items.map((p,i)=>`<div class="assembly-line"><button class="assembly-line-main" type="button" data-select-assembly="${p.id}" aria-pressed="${p.id===selected}"><span class="assembly-line-num">${i+1}</span><span><strong>${A.parts[p.type].name}</strong><small>高度 ${Number(p.y.toFixed(2))} 格 · ${p.rot*90}°</small></span><b>${money(A.parts[p.type].price)}</b></button><button class="assembly-line-remove" type="button" data-remove-assembly="${p.id}" aria-label="移除第 ${i+1} 件 ${A.parts[p.type].name}">×</button></div>`).join(''):'<p class="assembly-list-empty">還沒有配件。從下方選擇底座、抓柱或其他模組開始。</p>';
     $('#assemblyMaterials').textContent=items.length?Object.entries(q).map(([t,n])=>A.parts[t].name+' × '+n).join('　'):'尚無配置';
     $('#assemblyMaterials').hidden=!items.length;
+    const floating=items.filter(p=>p.y>.05&&!items.some(q=>{if(q.id===p.id)return false;const a=A.footprint(p.type,p.rot),b=A.footprint(q.type,q.rot);return Math.abs(q.y+b.h-p.y)<.10&&Math.abs(p.x-q.x)<(a.w+b.w)/2&&Math.abs(p.z-q.z)<(a.d+b.d)/2}));
+    $('#assemblyWarning').hidden=!floating.length;
+    $('#assemblyWarning').textContent=floating.length?'有 '+floating.length+' 件配件可能尚未與下方支撐接合，請確認位置與高度。':'';
     $('#assemblyStatus').textContent=items.length>=A.LIMIT?'已達 '+A.LIMIT+' 件配置上限。':'';
     $$('[data-add-assembly]').forEach(b=>b.disabled=items.length>=A.LIMIT);
     updateSelection();if(persist)save();renderSoon();
@@ -49,14 +60,26 @@
   function select(id){selected=items.some(p=>p.id===id)?id:null;updateSelection();renderSoon()}
   function modify(fn){const p=getSelected();if(!p)return;remember();Object.assign(p,A.bound(fn({...p})));refresh()}
   function suggest(type){
-    const p=getSelected(),d=A.parts[type];let x=0,y=0,z=0;
-    if(p){
+    const p=getSelected(),d=A.parts[type],base=items.find(p=>p.type==='base');let x=0,y=0,z=0;
+    function placeOnBase(preferRight=false){
+      const b=A.footprint(base.type,base.rot),offsets=preferRight?[[1,.25],[-1,.25],[1,-.5],[-1,-.5],[0,0]]:[[-1.25,-.5],[1.25,-.5],[-1.25,.65],[1.25,.65],[0,0]];
+      y=base.y+b.h;
+      let candidates=offsets.map(([a,c])=>({x:base.x+Math.max(-(b.w-d.w)/2,Math.min((b.w-d.w)/2,a)),z:base.z+Math.max(-(b.d-d.d)/2,Math.min((b.d-d.d)/2,c))}));
+      const open=candidates.find(r=>!items.some(q=>q.id!==base.id&&q.y<y+d.h-.01&&q.y+A.parts[q.type].h>y+.01&&Math.abs(q.x-r.x)<(A.footprint(q.type,q.rot).w+d.w)/2-.03&&Math.abs(q.z-r.z)<(A.footprint(q.type,q.rot).d+d.d)/2-.03));
+      const best=open||candidates[0];x=best.x;z=best.z;
+    }
+    if(type==='base'){
+      if(base){x=base.x+d.w;z=base.z}
+    }else if(base&&['post','cubby','step'].includes(type)){placeOnBase(type==='cubby'||type==='step')}
+    else if(type==='hammock'){
+      const posts=items.filter(q=>q.type==='post');
+      if(posts.length>=2){const [a,b]=posts.slice(-2);x=(a.x+b.x)/2;z=(a.z+b.z)/2;y=Math.max(0,Math.min(a.y+A.parts.post.h,b.y+A.parts.post.h)-d.h-.2)}
+      else if(base){x=base.x+.65;z=base.z-.2;y=base.y+1.05}
+      else if(p){x=p.x+.75;z=p.z;y=p.y}
+    }else if(p){
       x=p.x;z=p.z;
-      const support=A.footprint(p.type,p.rot);
-      if(['shelf','step','pad','connector','post','cubby','bowl'].includes(type)&&['base','post','shelf','step','cubby'].includes(p.type))y=p.y+support.h;
-      else if(type==='hammock'){y=Math.max(.8,p.y+support.h*.55);x+=.75;z+=.25}
-      else{x+=.75;z+=.75;y=p.y}
-      if(type==='base'){y=0;x+=d.w/2+.75}
+      if(['shelf','pad','connector','bowl'].includes(type)&&['base','post','shelf','step','cubby'].includes(p.type))y=p.y+A.parts[p.type].h;
+      else{x+=.75;z+=.5;y=p.y}
     }else if(items.length){let p0=items[items.length-1];x=p0.x+.75;z=p0.z+.5}
     return A.bound({id:++uid,type,x,y,z,rot:0});
   }
@@ -90,8 +113,8 @@
     if(e.button!==0&&e.pointerType==='mouse')return;if(!scene)return;
     const {x,y}=pointer(e),id=scene.hit(x,y),p=items.find(p=>p.id===id);
     canvas.setPointerCapture(e.pointerId);
-    if(p){select(p.id);drag={pointerId:e.pointerId,x,y,initial:{...p},snapshot:snapshot(),projection:scene.projection,moved:false};canvas.classList.add('dragging')}
-    else{drag={pointerId:e.pointerId,x,y,projection:scene.projection,blank:true,moved:false}}
+    if(p){select(p.id);drag={pointerId:e.pointerId,x,y,initial:{...p},snapshot:snapshot(),projection:scene.projection,bounds:lastBounds,moved:false};canvas.classList.add('dragging')}
+    else{drag={pointerId:e.pointerId,x,y,projection:scene.projection,bounds:lastBounds,blank:true,moved:false}}
     e.preventDefault();
   });
   canvas.addEventListener('pointermove',e=>{
@@ -122,7 +145,7 @@
   });
   function exportImage(){
     if(!items.length)return;
-    const image=document.createElement('canvas');A.render(image,items,{...view,zoom:1.04,panX:0,panY:0},null,{width:1400,height:850,dpr:1,grid:true});
+    const image=document.createElement('canvas');A.render(image,items,{...view,zoom:1.04,panX:0,panY:0},null,{width:1400,height:850,dpr:1,grid:true,bounds:fitBounds(),gridBounds:{x:A.GRID_X,z:A.GRID_Z}});
     const output=document.createElement('canvas'),counts=Object.entries(A.quantities(items)),rows=Math.ceil(counts.length/3);
     output.width=1400;output.height=1055+rows*50;const c=output.getContext('2d');c.fillStyle='#fffdf9';c.fillRect(0,0,output.width,output.height);c.fillStyle='#352e2a';c.font='bold 46px "Microsoft JhengHei",sans-serif';c.fillText('Meow Space｜我的自由組裝設計',55,73);c.drawImage(image,0,108);c.font='bold 31px "Microsoft JhengHei",sans-serif';c.fillStyle='#a95146';c.fillText('預估總價  '+money(A.total(items)),55,1003);
     c.fillStyle='#51463d';c.font='23px "Microsoft JhengHei",sans-serif';counts.forEach(([type,n],i)=>c.fillText(A.parts[type].name+' × '+n,55+(i%3)*450,1044+Math.floor(i/3)*50));c.font='18px "Microsoft JhengHei",sans-serif';c.fillStyle='#766b5f';c.fillText('概念配置示意，非工程圖；售價、尺寸、連接方式及承重仍須確認。',55,output.height-20);

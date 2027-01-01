@@ -3,7 +3,7 @@
 const A=globalThis.MeowAssembly,P=globalThis.MeowPlacement,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const dialog=$('#assemblyDialog'),canvas=$('#assemblyCanvas'),money=n=>'NT$ '+n.toLocaleString('zh-TW'),STORE='meow_assembly_v21';
 const defaultView=()=>({yaw:Math.PI*.22,zoom:1.0,top:false,panX:0,panY:0,full:false});
-let items=[],selected=null,uid=0,view=defaultView(),scene=null,opener=null,undoStack=[],redoStack=[],drag=null,raf=0,family='base',migration='';
+let items=[],selected=null,uid=0,view=defaultView(),scene=null,opener=null,undoStack=[],redoStack=[],drag=null,raf=0,family='base',migration='',gradeChoice={};
 try{const old=localStorage.getItem(STORE),raw=JSON.parse(old??localStorage.getItem('meow_assembly_v20')??'[]');const clean=A.sanitize(raw);if(old&&P.valid(clean))items=clean;else{const result=P.repair(raw);items=result.items;if(result.skipped.length)migration='舊草稿有 '+result.skipped.length+' 件無法合理承接；舊草稿仍保留，請重新加入。';}}catch{}
 uid=Math.max(0,...items.map(p=>p.id));
 const active=()=>items.find(p=>p.id===selected),snapshot=()=>({items:items.map(p=>({...p})),selected});
@@ -20,7 +20,7 @@ function mountText(p){const q=items.find(q=>q.id===p.parent);return q?'固定於
 function select(id){selected=id;updateSelection();renderSoon()}
 function updateSelection(){
  const p=active();$('#assemblySelectionName').textContent=p?A.parts[p.type].name:'尚未選取配件';
- $('#assemblySelectionSpec').textContent=p?A.dimText(p.type):'點選模型或清單';
+ $('#assemblySelectionSpec').textContent=p?A.dimText(p.type)+' · '+A.parts[p.type].material:'點選模型或清單';
  $('#assemblySelectionMount').textContent=p?mountText(p):'';
  $$('[data-assembly-control]').forEach(b=>b.disabled=!p);
  $$('[data-select-assembly]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.selectAssembly===selected)));
@@ -29,7 +29,7 @@ function updateSelection(){
 function refresh(){
  $('#assemblyCount').textContent=items.length+' 件';$('#assemblyTotal').textContent=$('#assemblySideTotal').textContent=money(A.total(items));
  $('#assemblyEmpty').hidden=items.length>0;for(const id of ['assemblyBuy','assemblyExport','assemblyClear'])$('#'+id).disabled=!items.length;
- $('#assemblyList').innerHTML=items.length?items.map((p,i)=>'<div class="assembly-line"><button class="assembly-line-main" type="button" data-select-assembly="'+p.id+'" aria-pressed="'+(selected===p.id)+'"><span class="assembly-line-num">'+(i+1)+'</span><span><strong>'+A.parts[p.type].name+'</strong><small>'+A.dimText(p.type)+'</small><small>'+mountText(p)+'</small></span><b>'+money(A.parts[p.type].price)+'</b></button></div>').join(''):'<p class="assembly-list-empty">先新增底座，接著加入抓柱、平台或休息艙。</p>';
+ $('#assemblyList').innerHTML=items.length?items.map((p,i)=>'<div class="assembly-line"><button class="assembly-line-main" type="button" data-select-assembly="'+p.id+'" aria-pressed="'+(selected===p.id)+'"><span class="assembly-line-num">'+(i+1)+'</span><span><strong>'+A.parts[p.type].name+'</strong><small>'+A.dimText(p.type)+'</small><small>'+mountText(p)+'</small></span><b>'+money(A.parts[p.type].price)+'</b></button></div>').join(''):'<p class="assembly-list-empty">從底座開始組裝，或直接配置地面睡墊與貓窩。</p>';
  $$('[data-add-assembly]').forEach(b=>b.disabled=items.length>=A.LIMIT);
  updateSelection();save();renderSoon()
 }
@@ -46,9 +46,12 @@ function rotate(){
  if(!best||score>.30){status('附近沒有足夠空間旋轉，請先拖曳至空位。',true);return}remember();items=P.apply(items,p,best);refresh();status('已旋轉配件')
 }
 function showFamily(f){
- family=f;$$('[data-family]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.family===f)));
- $('#assemblyVariants').innerHTML=Object.keys(A.sizes).map(size=>{const type=f+'-'+size,p=A.parts[type];return '<button type="button" class="assembly-variant" data-add-assembly="'+type+'" aria-label="新增'+p.name+' '+A.dimText(type)+' '+money(p.price)+'"><span><strong>'+p.sizeName+'款</strong><small>'+A.dimText(type)+'</small></span><b>'+money(p.price)+' <span>＋</span></b></button>'}).join('');
- $('#assemblyFamilyNote').textContent=A.families[f].note;
+ family=f; const spec=A.families[f],grade=spec.economy?(gradeChoice[f]||'durable'):'shared';
+ $$('[data-family]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.family===f)));
+ const controls=$('#assemblyGrade');controls.innerHTML=spec.economy?['economy','durable'].map(g=>'<button type="button" data-grade="'+g+'" aria-pressed="'+(grade===g)+'">'+A.grades[g]+'</button>').join(''):'<span>共用固定規格</span>';
+ $('#assemblyVariants').innerHTML=Object.keys(A.sizes).map(size=>{const type=A.typeFor(f,size,grade),p=A.parts[type];return '<button type="button" class="assembly-variant" data-add-assembly="'+type+'" aria-label="新增'+p.name+' '+A.dimText(type)+' '+money(p.price)+'"><span><strong>'+p.sizeName+'款</strong><small>'+A.dimText(type)+'</small></span><b>'+money(p.price)+' <span>＋</span></b></button>'}).join('');
+ const mat=A.parts[A.typeFor(f,'m',grade)].material;$('#assemblyFamilyNote').textContent=mat+'｜'+spec.note;
+ const thumb=$('[data-family="'+f+'"] canvas');if(thumb){thumb.dataset.partThumb=A.typeFor(f,'m',grade);if(dialog.open)thumbnails()}
  $$('[data-add-assembly]').forEach(b=>b.disabled=items.length>=A.LIMIT);
 }
 function buildPalette(){
@@ -99,7 +102,7 @@ function exportImage(){
 }
 document.addEventListener('click',e=>{
  const find=s=>e.target.closest(s),trigger=find('[data-assembly-open]'),fb=find('[data-family]'),ab=find('[data-add-assembly]'),sb=find('[data-select-assembly]'),rb=find('[data-restore-assembly]');
- if(trigger){e.preventDefault();open(trigger)}if(fb)showFamily(fb.dataset.family);if(ab)add(ab.dataset.addAssembly);if(sb)select(+sb.dataset.selectAssembly);
+ if(trigger){e.preventDefault();open(trigger)}if(fb)showFamily(fb.dataset.family);const gb=find('[data-grade]');if(gb){gradeChoice[family]=gb.dataset.grade;showFamily(family)}if(ab)add(ab.dataset.addAssembly);if(sb)select(+sb.dataset.selectAssembly);
  if(rb){const line=cartLines[+rb.dataset.restoreAssembly];if(line?.kind==='custom'){if(cart.open)cart.close();open($('#assemblyCardButton'),line.layout)}}
  const v=find('[data-view-action]');if(v){const k=v.dataset.viewAction;if(k==='left')view.yaw-=Math.PI/4;if(k==='right')view.yaw+=Math.PI/4;if(k==='top')view.top=!view.top;if(k==='full'){view.full=!view.full;view.zoom=1.03}if(k==='zoom-in')view.zoom=Math.min(2,view.zoom+.15);if(k==='zoom-out')view.zoom=Math.max(.55,view.zoom-.15);if(k==='reset')view=defaultView();$('#assemblyTop').setAttribute('aria-pressed',String(view.top));$('#assemblyTop').textContent=view.top?'立體':'俯視';$('#assemblyFull').setAttribute('aria-pressed',String(view.full));renderSoon()}
 });

@@ -6,19 +6,28 @@
   const CM=25, sizes={s:'小',m:'中',l:'大'};
   const families={
     base:{name:'原木底座',short:'原木底座',note:'放在地面，承接後續配件。',rows:[[65,45,4,399],[100,65,4,499],[125,80,5,699]]},
-    post:{name:'耐磨抓柱',short:'耐磨抓柱',note:'自動貼齊底座、平台或相容抓柱頂端。',rows:[[12,12,30,299],[14,14,45,399],[16,16,60,499]]},
+    post:{name:'貓抓柱',short:'貓抓柱',note:'自動貼齊承接面；承重芯件及接合方式待確認。',rows:[[12,12,30,299],[14,14,45,399],[16,16,60,499]],economy:[179,249,329],materials:['瓦楞紙抓面','劍麻繩抓面']},
     shelf:{name:'原木休息平台',short:'休息平台',note:'可放在抓柱頂端或足夠大的承接面。',rows:[[35,30,3,249],[45,35,3,299],[60,45,4,399]]},
     step:{name:'擴充踏板',short:'擴充踏板',note:'可吸附到抓柱頂端或足夠大的承接面。',rows:[[25,25,3,299],[35,30,3,399],[45,35,4,499]]},
-    cubby:{name:'木質休息艙',short:'木質休息艙',note:'底面必須完整落在底座或平台上。',rows:[[35,32,32,599],[45,40,38,699],[55,45,42,899]]},
+    cubby:{name:'休息艙',short:'休息艙',note:'須完整落在承接面；艙頂不得堆疊其他配件。',rows:[[35,32,32,599],[45,40,38,699],[55,45,42,899]],economy:[299,399,499],materials:['加厚瓦楞紙箱','加固布面結構']},
     hammock:{name:'舒適吊床架',short:'舒適吊床',note:'附低型承接架；可放在足夠大的底座或平台。',rows:[[35,30,12,399],[45,35,14,499],[55,40,15,599]]},
     bowl:{name:'透明太空艙',short:'透明太空艙',note:'可放置於足夠大的承接平台。',rows:[[35,35,15,699],[40,40,17,799],[45,45,18,999]]},
-    pad:{name:'休息軟墊',short:'休息軟墊',note:'須完整放在底座、踏板或休息平台。',rows:[[30,25,3,199],[40,30,3,249],[55,40,4,329]]},
+    pad:{name:'休息軟墊',short:'休息軟墊',note:'須完整放在底座、踏板或休息平台。',rows:[[30,25,3,199],[40,30,3,249],[55,40,4,329]],economy:[129,179,249],materials:['棉布','法蘭絨']},
+    mat:{name:'貓咪睡墊',short:'貓咪睡墊',note:'可獨立放在地面，或配搭足夠大的平台。',rows:[[35,30,3,329],[45,35,4,449],[55,45,5,549]],economy:[199,299,399],materials:['棉質布面','柔軟法蘭絨']},
+    bed:{name:'柔軟貓窩',short:'柔軟貓窩',note:'可獨立放在地面，或配搭足夠大的平台。',rows:[[40,35,12,499],[50,40,15,649],[60,45,17,799]],economy:[329,449,599],materials:['棉布','珊瑚絨']},
     connector:{name:'連接配件組',short:'連接配件',note:'固定尺寸連接板的概念零件。',rows:[[10,10,2,149],[14,14,2,199],[18,18,2,249]]}
   };
   const parts={};
+  const grades={economy:'經濟款',durable:'耐用款',shared:'共用款'};
+  const sharedMaterials={base:'原木',shelf:'原木',step:'原木',hammock:'布面、承接架',bowl:'透明艙體',connector:'連接五金'};
+  const typeFor=(family,size,grade='durable')=>family+(grade==='economy'&&families[family]?.economy?'-e':'')+'-'+size;
   for(const [family,f] of Object.entries(families))Object.keys(sizes).forEach((size,i)=>{
-    const [width,depth,height,price]=f.rows[i],type=family+'-'+size;
-    parts[type]={type,family,size,sizeName:sizes[size],name:f.name+'（'+sizes[size]+'）',shortName:f.short,price,w:width/CM,d:depth/CM,h:height/CM,width,depth,height};
+    const [width,depth,height,price]=f.rows[i];
+    for(const grade of f.economy?['durable','economy']:['shared']){
+      const type=typeFor(family,size,grade),mat=grade==='economy'?f.materials[0]:grade==='durable'?f.materials[1]:sharedMaterials[family];
+      const name=(f.economy?grades[grade]+'・':'')+f.name+'（'+sizes[size]+'）';
+      parts[type]={type,family,size,sizeName:sizes[size],name,shortName:f.short,grade,material:mat,price:grade==='economy'?f.economy[i]:price,w:width/CM,d:depth/CM,h:height/CM,width,depth,height};
+    }
   });
   const LIMIT=40, GRID_X=4, GRID_Z=3, MAX_Y=6.4, BOUNDS={x:GRID_X,z:GRID_Z,y:MAX_Y};
   const clip=(n,min,max)=>Math.max(min,Math.min(max,n)), num=(n,fall=0)=>Number.isFinite(Number(n))?Number(n):fall;
@@ -63,16 +72,16 @@
       face([...bottom],mat);if(cap)face([...top].reverse(),mat,texture==='rope'?'wood':'');
       for(let i=0;i<segments;i++){let j=(i+1)%segments;face([bottom[i],top[i],top[j],bottom[j]],mat,texture)}
     }
-    const {w,d,h,family}=parts[p.type];
+    const {w,d,h,family,grade}=parts[p.type],paper=grade==="economy",fiber=grade==="durable";
     switch(family){
       case 'base':case 'shelf':case 'step':box(0,0,0,w,h,d);break;
-      case 'post':{const r=w/2,cap=!layout.some(q=>q.parent===p.id&&Math.abs(q.y-(p.y+h))<.005);cyl(0,.025,0,r-.012,h-.05,PAL.rope,20,'rope',r-.012,false);cyl(0,0,0,r,.05,PAL.edge,20,'',r,true);cyl(0,h-.05,0,r,.05,PAL.edge,20,'',r,cap);break;}
+      case 'post':{const r=w/2,cap=!layout.some(q=>q.parent===p.id&&Math.abs(q.y-(p.y+h))<.005);cyl(0,.025,0,r-.012,h-.05,paper?[178,135,87]:PAL.rope,20,paper?'cardboard':'rope',r-.012,false);cyl(0,0,0,r,.05,PAL.edge,20,'',r,true);cyl(0,h-.05,0,r,.05,PAL.edge,20,'',r,cap);break;}
       case 'cubby': {
-        let wall=.10;
-        box(0,0,0,w,wall,d);box(0,h-wall,0,w,wall,d);box(-w/2+wall/2,wall,0,wall,h-2*wall,d);box(w/2-wall/2,wall,0,wall,h-2*wall,d);box(0,wall,-d/2+wall/2,w-2*wall,h-2*wall,wall,PAL.wood);
-        face([[-w/2+wall,wall,-d/2+wall+.001],[w/2-wall,wall,-d/2+wall+.001],[w/2-wall,h-wall,-d/2+wall+.001],[-w/2+wall,h-wall,-d/2+wall+.001]],PAL.inside);
-        const radius=Math.min(w*.29,h*.34),cy=h*.41,fy=h-wall;box(-(w/2+radius)/2,wall,d/2-wall/2,w/2-radius,h-2*wall,wall);box((w/2+radius)/2,wall,d/2-wall/2,w/2-radius,h-2*wall,wall);
-        for(let i=0;i<14;i++){let x0=-radius+i*2*radius/14,x1=x0+2*radius/14,y0=cy+Math.sqrt(Math.max(0,radius*radius-x0*x0)),y1=cy+Math.sqrt(Math.max(0,radius*radius-x1*x1)),z=d/2;face([[x0,y0,z],[x1,y1,z],[x1,fy,z],[x0,fy,z]],PAL.wood,'edge');face([[x1,y1,z-wall],[x0,y0,z-wall],[x0,fy,z-wall],[x1,fy,z-wall]],PAL.inside);face([[x0,y0,z-wall],[x1,y1,z-wall],[x1,y1,z],[x0,y0,z]],PAL.edge)}
+        let wall=.10, shell=paper?[186,143,93]:[201,185,161], lining=paper?PAL.inside:[138,121,100];
+        box(0,0,0,w,wall,d,shell);box(0,h-wall,0,w,wall,d,shell);box(-w/2+wall/2,wall,0,wall,h-2*wall,d,shell);box(w/2-wall/2,wall,0,wall,h-2*wall,d,shell);box(0,wall,-d/2+wall/2,w-2*wall,h-2*wall,wall,shell);
+        face([[-w/2+wall,wall,-d/2+wall+.001],[w/2-wall,wall,-d/2+wall+.001],[w/2-wall,h-wall,-d/2+wall+.001],[-w/2+wall,h-wall,-d/2+wall+.001]],lining);
+        const radius=Math.min(w*.29,h*.34),cy=h*.41,fy=h-wall;box(-(w/2+radius)/2,wall,d/2-wall/2,w/2-radius,h-2*wall,wall,shell);box((w/2+radius)/2,wall,d/2-wall/2,w/2-radius,h-2*wall,wall,shell);
+        for(let i=0;i<14;i++){let x0=-radius+i*2*radius/14,x1=x0+2*radius/14,y0=cy+Math.sqrt(Math.max(0,radius*radius-x0*x0)),y1=cy+Math.sqrt(Math.max(0,radius*radius-x1*x1)),z=d/2;face([[x0,y0,z],[x1,y1,z],[x1,fy,z],[x0,fy,z]],shell,'edge');face([[x1,y1,z-wall],[x0,y0,z-wall],[x0,fy,z-wall],[x1,fy,z-wall]],lining);face([[x0,y0,z-wall],[x1,y1,z-wall],[x1,y1,z],[x0,y0,z]],shade(shell,.88))}
         break;}
       case 'hammock': {
         box(-w/2+.055,0,-d*.35,.11,h,d*.18,PAL.edge);box(w/2-.055,0,-d*.35,.11,h,d*.18,PAL.edge);
@@ -88,7 +97,13 @@
         for(let j=0;j<8;j++){let a=j*Math.PI/16,b=(j+1)*Math.PI/16;let r0=rr*Math.sin(a),r1=rr*Math.sin(b),y0=top*(1-Math.cos(a)),y1=top*(1-Math.cos(b));for(let i=0;i<seg;i++){let t=i*2*Math.PI/seg,u=(i+1)*2*Math.PI/seg;face([[r0*Math.cos(t),y0,r0*Math.sin(t)],[r1*Math.cos(t),y1,r1*Math.sin(t)],[r1*Math.cos(u),y1,r1*Math.sin(u)],[r0*Math.cos(u),y0,r0*Math.sin(u)]],PAL.glass,'',.46)}}
         for(let i=0;i<seg;i++){let a=i*2*Math.PI/seg,b=(i+1)*2*Math.PI/seg;face([[rr*Math.cos(a),h,rr*Math.sin(a)],[outer*Math.cos(a),h,outer*Math.sin(a)],[outer*Math.cos(b),h,outer*Math.sin(b)],[rr*Math.cos(b),h,rr*Math.sin(b)]].reverse(),PAL.wood);face([[outer*Math.cos(a),top,outer*Math.sin(a)],[outer*Math.cos(a),h,outer*Math.sin(a)],[outer*Math.cos(b),h,outer*Math.sin(b)],[outer*Math.cos(b),top,outer*Math.sin(b)]],PAL.edge)}
         break;}
-      case 'pad':box(0,0,0,w,h,d,PAL.pad);break;
+      case 'pad':case 'mat':box(0,0,0,w,h,d,paper?[211,194,168]:[237,225,210]);break;
+      case 'bed':{
+        const cloth=paper?[209,185,153]:[237,224,209],t=Math.min(.22,w*.15),b=Math.min(h*.3,.12);
+        if(paper){box(0,0,0,w,b,d,cloth);box(-w/2+t/2,b,0,t,h-b,d,cloth);box(w/2-t/2,b,0,t,h-b,d,cloth);box(0,b,-d/2+t/2,w-2*t,h-b,t,cloth);box(0,b,d/2-t/2,w-2*t,(h-b)*.62,t,cloth)}
+        else{const n=32,r=(a,y,k)=>[Math.cos(a)*w*.5*k,y,Math.sin(a)*d*.5*k],layers=[[b,.72],[b*.8,.93],[h*.46,1],[h*.86,.97],[h,.88],[h*.88,.76],[b,.70]];
+          for(let j=0;j<n;j++){const a=j*Math.PI*2/n,c=(j+1)*Math.PI*2/n;face([[0,b,0],r(c,b,.74),r(a,b,.74)],cloth,'fabric');for(let k=0;k<layers.length-1;k++){const [y0,k0]=layers[k],[y1,k1]=layers[k+1];face([r(a,y0,k0),r(a,y1,k1),r(c,y1,k1),r(c,y0,k0)],k>3?shade(cloth,.92):cloth,'fabric')}}}
+        break;}
       case 'connector':box(0,0,0,w,h,d,PAL.hardware);for(const x of [-w*.27,w*.27])for(const z of [-d*.27,d*.27])cyl(x,h-.01,z,.029,.01,[104,101,95],10,'');break;
     }
   }
@@ -146,6 +161,7 @@
       if(f.p.length===4&&P.sc>15&&f.alpha===1){
         const v=f.p,lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
         if(f.texture==='rope'){let count=Math.max(2,Math.round(Math.hypot(...sub(v[1],v[0]).slice(0,2))/4));for(let j=1;j<count;j++){let t=j/count;line(c,[lerp(v[0],v[1],t),lerp(v[3],v[2],t)],'rgba(94,66,37,.21)',.65)}}
+        if(f.texture==='cardboard'){for(let j=1;j<4;j++){const t=j/4;line(c,[lerp(v[0],v[3],t),lerp(v[1],v[2],t)],'rgba(87,56,32,.44)',.8)}}
         if(f.texture==='wood'&&options.texture!==false){for(let j=1;j<13;j++){let t=j/13;line(c,[lerp(v[0],v[1],t),lerp(v[3],v[2],t)],'rgba(126,87,50,.12)',.55)}}
       }
       hitFaces.push({id:f.id,p:f.p});
@@ -157,5 +173,5 @@
     }
     return {projection:P,hit(x,y){for(let i=hitFaces.length-1;i>=0;i--)if(hit(hitFaces[i].p,x,y))return hitFaces[i].id;return null}}
   }
-  root.MeowAssembly={parts,families,sizes,CM,LIMIT,GRID_X,GRID_Z,MAX_Y,BOUNDS,typeOf,dimText,bound,footprint,sanitize,total,quantities,detail,designKey,sample,render,projection};
+  root.MeowAssembly={parts,families,sizes,grades,typeFor,CM,LIMIT,GRID_X,GRID_Z,MAX_Y,BOUNDS,typeOf,dimText,bound,footprint,sanitize,total,quantities,detail,designKey,sample,render,projection};
 })(globalThis);

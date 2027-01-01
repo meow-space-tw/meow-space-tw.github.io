@@ -2,7 +2,8 @@
 'use strict';
 const A=root.MeowAssembly, E=.0001, STEP=.2;
 const family=p=>A.parts[p.type].family, dim=p=>A.footprint(p.type,p.rot);
-const flat=new Set(['base','shelf','step','cubby','connector']);
+const flat=new Set(['base','shelf','step','connector']);
+const ground=new Set(['base','mat','bed']);
 function descendants(items,id){const set=new Set([id]);let changed=true;while(changed){changed=false;for(const p of items)if(set.has(p.parent)&&!set.has(p.id)){set.add(p.id);changed=true}}return set}
 function mounts(p,q){
   if(family(p)==='base')return null;
@@ -13,7 +14,7 @@ function mounts(p,q){
 }
 function inside(p){const a=dim(p);return Math.abs(p.x)+a.w/2<=A.GRID_X+E&&Math.abs(p.z)+a.d/2<=A.GRID_Z+E&&p.y>=-E&&p.y+a.h<=A.MAX_Y+E}
 function overlap(p,q){const a=dim(p),b=dim(q);return Math.abs(p.x-q.x)<(a.w+b.w)/2-E&&Math.abs(p.z-q.z)<(a.d+b.d)/2-E&&p.y+a.h>q.y+E&&q.y+b.h>p.y+E}
-function legalMount(p,rest){if(!p.parent)return family(p)==='base'&&Math.abs(p.y)<E;const q=rest.find(n=>n.id===p.parent);if(!q||Math.abs(p.y-q.y-dim(q).h)>E)return false;const m=mounts(p,q);return !!m&&(m.center?Math.abs(p.x-q.x)<E&&Math.abs(p.z-q.z)<E:p.x>=m.minX-E&&p.x<=m.maxX+E&&p.z>=m.minZ-E&&p.z<=m.maxZ+E)}
+function legalMount(p,rest){if(!p.parent)return ground.has(family(p))&&Math.abs(p.y)<E;const q=rest.find(n=>n.id===p.parent);if(!q||Math.abs(p.y-q.y-dim(q).h)>E)return false;const m=mounts(p,q);return !!m&&(m.center?Math.abs(p.x-q.x)<E&&Math.abs(p.z-q.z)<E:p.x>=m.minX-E&&p.x<=m.maxX+E&&p.z>=m.minZ-E&&p.z<=m.maxZ+E)}
 function valid(items){const ids=new Set(items.map(p=>p.id));return ids.size===items.length&&items.every((p,i)=>inside(p)&&legalMount(p,items)&&!items.slice(i+1).some(q=>overlap(p,q)))}
 function points(min,max,c,old){const s=new Set();for(const n of [min,max,c,old])if(Number.isFinite(n)&&n>=min-E&&n<=max+E)s.add(+n.toFixed(5));for(let n=Math.ceil((min-E)/STEP)*STEP;n<=max+E;n+=STEP)s.add(+n.toFixed(5));return Array.from(s)}
 function candidates(items,p,rot=p.rot){
@@ -26,8 +27,8 @@ function candidates(items,p,rot=p.rot){
    out.push({x,z,y,rot,parent,cluster});
  }
  function plane(m,y,parent){for(const x of points(m.minX,m.maxX,m.x,p.x))for(const z of points(m.minZ,m.maxZ,m.z,p.z))add(x,z,y,parent)}
- if(family(rootP)==='base'){plane({minX:-A.GRID_X+a.w/2,maxX:A.GRID_X-a.w/2,minZ:-A.GRID_Z+a.d/2,maxZ:A.GRID_Z-a.d/2,x:0,z:0},0,null)}
- else for(const q of rest){const m=mounts(rootP,q);if(!m)continue;const y=q.y+dim(q).h;if(m.center)add(m.x,m.z,y,q.id);else plane(m,y,q.id)}
+ if(ground.has(family(rootP))){plane({minX:-A.GRID_X+a.w/2,maxX:A.GRID_X-a.w/2,minZ:-A.GRID_Z+a.d/2,maxZ:A.GRID_Z-a.d/2,x:0,z:0},0,null)}
+ if(family(rootP)!=='base')for(const q of rest){const m=mounts(rootP,q);if(!m)continue;const y=q.y+dim(q).h;if(m.center)add(m.x,m.z,y,q.id);else plane(m,y,q.id)}
  return out;
 }
 function apply(items,p,c){const ids=descendants(items,p.id),lookup=new Map(c.cluster.map(q=>[q.id,q]));const next=items.map(q=>ids.has(q.id)?lookup.get(q.id):q).filter(Boolean);return next.concat(c.cluster.filter(q=>!items.some(r=>r.id===q.id)))}

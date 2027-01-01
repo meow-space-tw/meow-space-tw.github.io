@@ -2,31 +2,43 @@
    All dimensions are visualization units, not manufacturing specifications. */
 (function(root){
   'use strict';
-  const parts={
-    base:{name:'原木底座',price:499,w:4.2,d:2.8,h:.22,category:'structure'},
-    post:{name:'耐磨抓柱',price:399,w:.54,d:.54,h:1.65,category:'structure'},
-    shelf:{name:'原木休息平台',price:299,w:1.85,d:1.45,h:.19,category:'structure'},
-    step:{name:'擴充踏板',price:399,w:1.30,d:1.05,h:.17,category:'structure'},
-    cubby:{name:'木質休息艙',price:699,w:1.75,d:1.65,h:1.45,category:'comfort'},
-    hammock:{name:'舒適吊床',price:499,w:1.9,d:1.4,h:.42,category:'comfort'},
-    bowl:{name:'透明太空艙',price:799,w:1.65,d:1.65,h:.68,category:'comfort'},
-    pad:{name:'休息軟墊',price:249,w:1.55,d:1.16,h:.13,category:'comfort'},
-    connector:{name:'連接配件組',price:199,w:.56,d:.52,h:.08,category:'structure'}
+  // Fixed prototype sizes in cm. These are planning assumptions, not certified product specs.
+  const CM=25, sizes={s:'小',m:'中',l:'大'};
+  const families={
+    base:{name:'原木底座',short:'原木底座',note:'放在地面，承接後續配件。',rows:[[65,45,4,399],[100,65,4,499],[125,80,5,699]]},
+    post:{name:'耐磨抓柱',short:'耐磨抓柱',note:'自動貼齊底座、平台或相容抓柱頂端。',rows:[[12,12,30,299],[14,14,45,399],[16,16,60,499]]},
+    shelf:{name:'原木休息平台',short:'休息平台',note:'可放在抓柱頂端或足夠大的承接面。',rows:[[35,30,3,249],[45,35,3,299],[60,45,4,399]]},
+    step:{name:'擴充踏板',short:'擴充踏板',note:'可吸附到抓柱頂端或足夠大的承接面。',rows:[[25,25,3,299],[35,30,3,399],[45,35,4,499]]},
+    cubby:{name:'木質休息艙',short:'木質休息艙',note:'底面必須完整落在底座或平台上。',rows:[[35,32,32,599],[45,40,38,699],[55,45,42,899]]},
+    hammock:{name:'舒適吊床架',short:'舒適吊床',note:'附低型承接架；可放在足夠大的底座或平台。',rows:[[35,30,12,399],[45,35,14,499],[55,40,15,599]]},
+    bowl:{name:'透明太空艙',short:'透明太空艙',note:'可放置於足夠大的承接平台。',rows:[[35,35,15,699],[40,40,17,799],[45,45,18,999]]},
+    pad:{name:'休息軟墊',short:'休息軟墊',note:'須完整放在底座、踏板或休息平台。',rows:[[30,25,3,199],[40,30,3,249],[55,40,4,329]]},
+    connector:{name:'連接配件組',short:'連接配件',note:'固定尺寸連接板的概念零件。',rows:[[10,10,2,149],[14,14,2,199],[18,18,2,249]]}
   };
-  const LIMIT=40, GRID_X=4.5, GRID_Z=3.5, MAX_Y=5.5;
+  const parts={};
+  for(const [family,f] of Object.entries(families))Object.keys(sizes).forEach((size,i)=>{
+    const [width,depth,height,price]=f.rows[i],type=family+'-'+size;
+    parts[type]={type,family,size,sizeName:sizes[size],name:f.name+'（'+sizes[size]+'）',shortName:f.short,price,w:width/CM,d:depth/CM,h:height/CM,width,depth,height};
+  });
+  const LIMIT=40, GRID_X=4, GRID_Z=3, MAX_Y=6.4, BOUNDS={x:GRID_X,z:GRID_Z,y:MAX_Y};
   const clip=(n,min,max)=>Math.max(min,Math.min(max,n)), num=(n,fall=0)=>Number.isFinite(Number(n))?Number(n):fall;
   const round=(n,step=.25)=>Math.round(n/step)*step;
-  function footprint(type,rot=0){const d=parts[type],swap=rot%2!==0;return {w:swap?d.d:d.w,d:swap?d.w:d.d,h:d.h}}
-  function bound(p){const d=footprint(p.type,p.rot);return {...p,x:clip(round(num(p.x)),Math.ceil((-GRID_X+d.w/2)*4)/4,Math.floor((GRID_X-d.w/2)*4)/4),z:clip(round(num(p.z)),Math.ceil((-GRID_Z+d.d/2)*4)/4,Math.floor((GRID_Z-d.d/2)*4)/4),y:clip(Math.round(num(p.y)*100)/100,0,MAX_Y)}}
-  function sanitize(layout){if(!Array.isArray(layout))return [];return layout.slice(0,LIMIT).filter(p=>p&&Object.hasOwn(parts,p.type)).map((p,i)=>bound({id:i+1,type:p.type,x:p.x,z:p.z,y:p.y,rot:((Math.round(num(p.rot))%4)+4)%4}))}
+  function typeOf(type){return Object.hasOwn(parts,type)?type:Object.hasOwn(families,type)?type+'-m':null}
+  function footprint(type,rot=0){const d=parts[typeOf(type)],swap=rot%2!==0;return {w:swap?d.d:d.w,d:swap?d.w:d.d,h:d.h}}
+  function dimText(type){const p=parts[typeOf(type)];return p.family==='post'?'Ø '+p.width+' × 高 '+p.height+' cm':p.family==='bowl'?'Ø '+p.width+' × 高 '+p.height+' cm':p.width+' × '+p.depth+' × '+p.height+' cm'}
+  function bound(p){const d=footprint(p.type,p.rot);return {...p,x:clip(num(p.x),-GRID_X+d.w/2,GRID_X-d.w/2),z:clip(num(p.z),-GRID_Z+d.d/2,GRID_Z-d.d/2),y:clip(num(p.y),0,MAX_Y-d.h)}}
+  function sanitize(layout){if(!Array.isArray(layout))return [];const used=new Set();return layout.slice(0,LIMIT).filter(p=>p&&typeOf(p.type)).map((p,i)=>{let id=Number(p.id);if(!Number.isSafeInteger(id)||id<=0||used.has(id)){id=i+1;while(used.has(id))id++}used.add(id);const parent=Number(p.parent);return bound({id,type:typeOf(p.type),x:num(p.x),z:num(p.z),y:num(p.y),rot:((Math.round(num(p.rot))%4)+4)%4,parent:Number.isSafeInteger(parent)&&parent>0&&parent!==id?parent:null})})}
   function quantities(layout){const q={};for(const p of layout)if(parts[p.type])q[p.type]=(q[p.type]||0)+1;return q}
   function total(layout){return layout.reduce((sum,p)=>sum+(parts[p.type]?.price||0),0)}
   function detail(layout){return Object.entries(quantities(layout)).map(([k,n])=>parts[k].name+' × '+n).join('、')}
   function designKey(layout){return JSON.stringify(sanitize(layout).map(({type,x,y,z,rot})=>[type,x,y,z,rot]).sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b))))}
   const sample=sanitize([
-    {type:'base',x:0,z:0,y:0},{type:'post',x:-1.25,z:-.5,y:.22},{type:'shelf',x:-1.25,z:-.5,y:1.87},
-    {type:'cubby',x:1,z:.25,y:.22},{type:'post',x:1.25,z:-.75,y:1.67},{type:'shelf',x:1.25,z:-.75,y:3.32},
-    {type:'step',x:-1,z:.95,y:.22},{type:'hammock',x:0,z:-.2,y:1.6}
+    {id:1,type:'base-l',x:0,z:0,y:0},
+    {id:2,type:'post-l',x:-1.55,z:-.65,y:.2,parent:1},
+    {id:3,type:'shelf-m',x:-1.55,z:-.65,y:2.6,parent:2},
+    {id:4,type:'cubby-m',x:.95,z:.55,y:.2,parent:1},
+    {id:5,type:'post-m',x:1.35,z:-1.05,y:.2,parent:1},
+    {id:6,type:'step-m',x:1.35,z:-1.05,y:2,parent:5}
   ]);
   const PAL={wood:[211,177,126],edge:[184,146,99],rope:[192,161,114],inside:[105,77,52],cloth:[225,212,190],pad:[227,212,193],hardware:[153,151,144],glass:[175,211,215]};
   const rgba=(rgb,a=1)=>'rgba('+rgb.map(x=>Math.round(clip(x,0,255))).join(',')+','+a+')';
@@ -34,7 +46,7 @@
   const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
   const sub=(a,b)=>a.map((v,i)=>v-b[i]);const dot=(a,b)=>a.reduce((v,n,i)=>v+n*b[i],0);
   function transform(v,p){const t=p.rot*Math.PI/2,c=Math.cos(t),s=Math.sin(t);return [p.x+v[0]*c-v[2]*s,p.y+v[1],p.z+v[0]*s+v[2]*c]}
-  function mesh(p,F){
+  function mesh(p,F,layout){
     function face(v,color,texture='',alpha=1){F.push({id:p.id,v:v.map(x=>transform(x,p)),color,texture,alpha})}
     function box(x,y,z,w,h,d,mat=PAL.wood){
       const a=x-w/2,b=x+w/2,c=z-d/2,e=z+d/2,t=y+h;
@@ -45,37 +57,39 @@
       face([[b,y,e],[b,y,c],[b,t,c],[b,t,e]],mat,'edge');
       face([[a,y,c],[a,y,e],[a,t,e],[a,t,c]],mat,'edge');
     }
-    function cyl(x,y,z,r,h,mat,segments=16,texture='rope',rTop=r){
+    function cyl(x,y,z,r,h,mat,segments=16,texture='rope',rTop=r,cap=true){
       let bottom=[],top=[];
       for(let i=0;i<segments;i++){let t=i*2*Math.PI/segments;bottom.push([x+r*Math.cos(t),y,z+r*Math.sin(t)]);top.push([x+rTop*Math.cos(t),y+h,z+rTop*Math.sin(t)])}
-      face([...bottom],mat);face([...top].reverse(),mat,texture==='rope'?'wood':'');
+      face([...bottom],mat);if(cap)face([...top].reverse(),mat,texture==='rope'?'wood':'');
       for(let i=0;i<segments;i++){let j=(i+1)%segments;face([bottom[i],top[i],top[j],bottom[j]],mat,texture)}
     }
-    const {w,d,h}=parts[p.type];
-    switch(p.type){
+    const {w,d,h,family}=parts[p.type];
+    switch(family){
       case 'base':case 'shelf':case 'step':box(0,0,0,w,h,d);break;
-      case 'post':cyl(0,0,0,.26,h,PAL.rope,20,'rope');cyl(0,0,0,.275,.075,PAL.edge,16,'');cyl(0,h-.075,0,.275,.075,PAL.edge,16,'');break;
+      case 'post':{const r=w/2,cap=!layout.some(q=>q.parent===p.id&&Math.abs(q.y-(p.y+h))<.005);cyl(0,.025,0,r-.012,h-.05,PAL.rope,20,'rope',r-.012,false);cyl(0,0,0,r,.05,PAL.edge,20,'',r,true);cyl(0,h-.05,0,r,.05,PAL.edge,20,'',r,cap);break;}
       case 'cubby': {
-        let wall=.13;
+        let wall=.10;
         box(0,0,0,w,wall,d);box(0,h-wall,0,w,wall,d);box(-w/2+wall/2,wall,0,wall,h-2*wall,d);box(w/2-wall/2,wall,0,wall,h-2*wall,d);box(0,wall,-d/2+wall/2,w-2*wall,h-2*wall,wall,PAL.wood);
         face([[-w/2+wall,wall,-d/2+wall+.001],[w/2-wall,wall,-d/2+wall+.001],[w/2-wall,h-wall,-d/2+wall+.001],[-w/2+wall,h-wall,-d/2+wall+.001]],PAL.inside);
-        const radius=.49,cy=.63,fy=h-wall;box(-(w/2+radius)/2,wall,d/2-wall/2,w/2-radius,h-2*wall,wall);box((w/2+radius)/2,wall,d/2-wall/2,w/2-radius,h-2*wall,wall);
+        const radius=Math.min(w*.29,h*.34),cy=h*.41,fy=h-wall;box(-(w/2+radius)/2,wall,d/2-wall/2,w/2-radius,h-2*wall,wall);box((w/2+radius)/2,wall,d/2-wall/2,w/2-radius,h-2*wall,wall);
         for(let i=0;i<14;i++){let x0=-radius+i*2*radius/14,x1=x0+2*radius/14,y0=cy+Math.sqrt(Math.max(0,radius*radius-x0*x0)),y1=cy+Math.sqrt(Math.max(0,radius*radius-x1*x1)),z=d/2;face([[x0,y0,z],[x1,y1,z],[x1,fy,z],[x0,fy,z]],PAL.wood,'edge');face([[x1,y1,z-wall],[x0,y0,z-wall],[x0,fy,z-wall],[x1,fy,z-wall]],PAL.inside);face([[x0,y0,z-wall],[x1,y1,z-wall],[x1,y1,z],[x0,y0,z]],PAL.edge)}
         break;}
       case 'hammock': {
-        box(-w/2+.07,h-.12,0,.14,.12,d,PAL.edge);box(w/2-.07,h-.12,0,.14,.12,d,PAL.edge);
-        const width=w-.23,steps=18;
-        const sag=x=>.055+(h-.055)*Math.pow(Math.abs(x)/(width/2),2);
+        box(-w/2+.055,0,-d*.35,.11,h,d*.18,PAL.edge);box(w/2-.055,0,-d*.35,.11,h,d*.18,PAL.edge);
+        box(-w/2+.055,0,d*.35,.11,h,d*.18,PAL.edge);box(w/2-.055,0,d*.35,.11,h,d*.18,PAL.edge);
+        box(-w/2+.055,h-.085,0,.11,.085,d,PAL.edge);box(w/2-.055,h-.085,0,.11,.085,d,PAL.edge);
+        const width=w-.18,steps=18;
+        const sag=x=>h*.22+(h*.78)*Math.pow(Math.abs(x)/(width/2),2);
         for(let i=0;i<steps;i++){let x0=-width/2+i*width/steps,x1=x0+width/steps;const q=[[x0,sag(x0),-d*.42],[x0,sag(x0),d*.42],[x1,sag(x1),d*.42],[x1,sag(x1),-d*.42]];face(q,shade(PAL.cloth,1-i%2*.013),'fabric');face([...q].reverse(),shade(PAL.cloth,.85),'fabric')}
         break;}
       case 'bowl': {
         // Transparent tinted shell and supporting wooden ring.
-        const seg=24,rr=.72,outer=.825,top=h-.09;
+        const seg=24,outer=w/2,rr=outer-.085,top=h-.075;
         for(let j=0;j<8;j++){let a=j*Math.PI/16,b=(j+1)*Math.PI/16;let r0=rr*Math.sin(a),r1=rr*Math.sin(b),y0=top*(1-Math.cos(a)),y1=top*(1-Math.cos(b));for(let i=0;i<seg;i++){let t=i*2*Math.PI/seg,u=(i+1)*2*Math.PI/seg;face([[r0*Math.cos(t),y0,r0*Math.sin(t)],[r1*Math.cos(t),y1,r1*Math.sin(t)],[r1*Math.cos(u),y1,r1*Math.sin(u)],[r0*Math.cos(u),y0,r0*Math.sin(u)]],PAL.glass,'',.46)}}
         for(let i=0;i<seg;i++){let a=i*2*Math.PI/seg,b=(i+1)*2*Math.PI/seg;face([[rr*Math.cos(a),h,rr*Math.sin(a)],[outer*Math.cos(a),h,outer*Math.sin(a)],[outer*Math.cos(b),h,outer*Math.sin(b)],[rr*Math.cos(b),h,rr*Math.sin(b)]].reverse(),PAL.wood);face([[outer*Math.cos(a),top,outer*Math.sin(a)],[outer*Math.cos(a),h,outer*Math.sin(a)],[outer*Math.cos(b),h,outer*Math.sin(b)],[outer*Math.cos(b),top,outer*Math.sin(b)]],PAL.edge)}
         break;}
       case 'pad':box(0,0,0,w,h,d,PAL.pad);break;
-      case 'connector':box(0,0,0,w,h,d,PAL.hardware);for(const x of [-.18,.18])for(const z of [-.16,.16])cyl(x,h,z,.045,.025,[104,101,95],10,'');break;
+      case 'connector':box(0,0,0,w,h,d,PAL.hardware);for(const x of [-w*.27,w*.27])for(const z of [-d*.27,d*.27])cyl(x,h-.01,z,.029,.01,[104,101,95],10,'');break;
     }
   }
   function projection(W,H,view={},bounds={x:GRID_X,z:GRID_Z,y:MAX_Y}){
@@ -97,8 +111,7 @@
     if(canvas.width!==dw||canvas.height!==dh){canvas.width=dw;canvas.height=dh}
     const c=canvas.getContext('2d');if(!c)return null;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
     const bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#f7f5ef');bg.addColorStop(1,'#eee9df');c.fillStyle=bg;c.fillRect(0,0,W,H);
-    let bounds=options.bounds||{x:GRID_X,z:GRID_Z,y:3.8};
-    if(!options.bounds){let top=Math.max(3.8,...layout.map(p=>p.y+parts[p.type].h));bounds={...bounds,y:top+.15}}
+    const bounds=options.bounds||BOUNDS;
     const P=projection(W,H,view,bounds),proj=v=>P.project(v);
     if(options.grid!==false){
       const gridBounds=options.gridBounds||bounds;
@@ -109,7 +122,7 @@
       for(let n=startZ;n<=z+.01;n+=.5)line(c,[[-x,0,n],[x,0,n]].map(proj),n%1===0?'#d1c8b9':'#e1d9cb',n%1===0?.85:.55);
     }
     for(const p of layout){const d=footprint(p.type,p.rot),sz=d.w/2,sx=d.d/2,shadow=[[p.x-sz,0,p.z-sx],[p.x+sz,0,p.z-sx],[p.x+sz,0,p.z+sx],[p.x-sz,0,p.z+sx]].map(proj);poly(c,shadow,'rgba(77,56,32,.10)');if(p.id===selected){c.setLineDash([5,3]);poly(c,shadow,'rgba(169,81,70,.06)','#a95146',1.8);c.setLineDash([])}}
-    const faces=[];for(const p of layout)mesh(p,faces);
+    const faces=[];for(const p of layout)mesh(p,faces,layout);
     const drawable=[];
     for(const f of faces){let norm=cross(sub(f.v[1],f.v[0]),sub(f.v[2],f.v[0])),nl=Math.hypot(...norm);if(nl<.00001)continue;norm=norm.map(n=>n/nl);if(dot(norm,P.cam)<.0001)continue;const v=f.v.map(proj),depth=v.reduce((s,p)=>s+p[2],0)/v.length;const light=.79+Math.max(0,dot(norm,[-.28,.85,.43]))*.27;drawable.push({...f,p:v,depth,light,norm})}
     drawable.sort((a,b)=>a.depth-b.depth);
@@ -131,5 +144,5 @@
     }
     return {projection:P,hit(x,y){for(let i=hitFaces.length-1;i>=0;i--)if(hit(hitFaces[i].p,x,y))return hitFaces[i].id;return null}}
   }
-  root.MeowAssembly={parts,LIMIT,GRID_X,GRID_Z,MAX_Y,bound,footprint,sanitize,total,quantities,detail,designKey,sample,render};
+  root.MeowAssembly={parts,families,sizes,CM,LIMIT,GRID_X,GRID_Z,MAX_Y,BOUNDS,typeOf,dimText,bound,footprint,sanitize,total,quantities,detail,designKey,sample,render,projection};
 })(globalThis);

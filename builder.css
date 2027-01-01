@@ -127,3 +127,73 @@ html:has(#assemblyDialog[open]){overflow:hidden}
 .assembly-stage-bottom .assembly-warning{flex:0 0 100%;margin:0;padding:2px 0 0;background:transparent;border-radius:0;white-space:normal!important;line-height:1.3;font-size:10px}
 .assembly-stage-bottom .assembly-warning[hidden]{display:none}
 @media(max-width:650px){.assembly-head{position:relative;display:block;padding:10px 43px 8px 12px}.assembly-head h2{font-size:19px;line-height:1.25}.assembly-head-actions{margin-top:5px;justify-content:flex-start}.assembly-head-actions .assembly-tool{padding:5px 9px;font-size:11px}.assembly-close{position:absolute;right:9px;top:10px}.assembly-stage-bottom .assembly-warning{font-size:9px}}
+
+/* v2.1 – stable viewport, fixed-size modular catalogue */
+#assemblyDialog{width:min(98vw,1440px);max-width:98vw;max-height:97dvh}
+.assembly-frame{height:min(97dvh,940px)}
+.assembly-head{padding:10px 16px}
+.assembly-head h2{font-size:21px}.assembly-head p{margin-top:1px}
+.assembly-main{grid-template-columns:minmax(0,1fr) 275px;gap:12px;padding:10px 14px;overflow:hidden}
+.assembly-workspace{display:grid;grid-template-rows:minmax(0,1fr) 162px;gap:8px;min-height:0}
+.assembly-stage{min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) 38px}
+.assembly-viewport{min-height:0;overflow:hidden;contain:size layout paint}
+.assembly-stage-top{gap:5px;padding:5px 8px;flex-wrap:nowrap}
+.assembly-stage-top strong{font-size:12px;white-space:nowrap}
+.assembly-stage-tools{flex-wrap:nowrap;gap:3px}
+.assembly-view-btn{padding:5px 7px;font-size:11px}
+.assembly-stage-bottom{height:38px;min-height:38px;max-height:38px;display:flex;align-items:center;padding:4px 9px;overflow:hidden;font-size:11px}
+#assemblyStatus{color:#63574b;white-space:normal!important;line-height:1.35}
+#assemblyStatus.is-error{color:#a04e40;font-weight:650}
+#assemblyCanvas.blocked{cursor:not-allowed}
+.assembly-palette-wrap{height:162px;overflow:hidden;display:grid;grid-template-rows:20px 65px 54px 17px;gap:2px;min-width:0}
+.assembly-palette-heading{margin:0;display:flex;align-items:center;justify-content:space-between}
+.assembly-palette-heading h3{margin:0;font-size:13px}
+.assembly-palette-heading span{font-size:10px;color:var(--muted)}
+.assembly-palette{grid-auto-columns:78px;gap:5px;padding:0 0 4px;overflow-x:auto}
+.assembly-part{display:grid;grid-template-rows:minmax(0,1fr) 17px;text-align:center;border-radius:7px;align-items:center;padding:0}
+.assembly-part canvas{height:100%;min-height:0;max-height:42px;width:100%;display:block}
+.assembly-part strong{font-size:10px;white-space:nowrap;line-height:17px}
+.assembly-part[aria-pressed=true]{border-color:var(--brick);background:#f9e9e1;color:var(--brick);box-shadow:0 0 0 1px var(--brick) inset}
+.assembly-variants{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));min-width:0;gap:5px}
+.assembly-variant{border:1px solid #ded3c5;border-radius:8px;background:#fffdf9;color:var(--ink);padding:5px 8px;display:flex;align-items:center;text-align:left;justify-content:space-between;gap:4px;min-width:0;cursor:pointer}
+.assembly-variant:hover{border-color:var(--brick);background:#f9eee5}
+.assembly-variant strong,.assembly-variant small{display:block;line-height:1.2}
+.assembly-variant strong{font-size:13px}
+.assembly-variant small{font-size:10px;color:var(--muted);margin-top:4px;white-space:nowrap}
+.assembly-variant b{font-size:12px;color:var(--brick);white-space:nowrap}
+.assembly-variant b span{font-size:17px}
+.assembly-family-note{margin:0;line-height:17px;color:var(--muted);font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.assembly-sidebar{display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:0}
+.assembly-side-card{flex:0 0 auto;margin-bottom:8px;padding:10px;min-width:0}
+.assembly-list-card{display:flex;flex-direction:column;min-height:0;flex:1;margin:0}
+.assembly-list{overflow-y:auto;min-height:0;flex:1;scrollbar-width:thin}
+.assembly-selection-title{min-height:20px;font-size:15px}
+.assembly-selection-hint{height:16px;margin:2px 0;white-space:nowrap}
+.assembly-mount{height:18px;margin:0 0 6px;color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.assembly-actions-grid .assembly-tool{font-size:11px;padding:7px 4px}
+.assembly-foot{padding:8px 14px;gap:5px 10px}
+.assembly-foot .btn{padding:9px 13px}
+.assembly-estimate strong{font-size:24px}
+@media(max-width:900px) and (min-width:651px){
+ .assembly-main{grid-template-columns:minmax(0,1fr) 215px;gap:9px;padding:9px}
+ .assembly-stage-top strong{font-size:11px}.assembly-view-btn{font-size:10px;padding:5px}
+ .assembly-variant{padding:5px;display:block}.assembly-variant small{font-size:9px;margin:2px 0}.assembly-variant strong{display:inline;font-size:11px}
+ .assembly-variant b{font-size:10.5px}.assembly-variant b span{font-size:12px}
+}
+@media(max-width:650px){
+ #assemblyDialog{width:calc(100vw - 10px);max-width:calc(100vw - 10px);max-height:97dvh}
+ .assembly-frame{height:97dvh}
+ .assembly-head{padding:8px 40px 8px 10px}.assembly-head h2{font-size:18px}
+ .assembly-main{display:block;overflow-y:auto;padding:8px;overscroll-behavior:contain}
+ .assembly-workspace{display:block;min-height:0}
+ .assembly-stage{height:clamp(270px,47dvh,420px);min-height:270px;grid-template-rows:auto minmax(0,1fr) 36px}
+ .assembly-stage-bottom{height:36px;min-height:36px;max-height:36px}
+ .assembly-stage-top strong{font-size:10px}.assembly-view-btn{padding:5px;font-size:10px}
+ .assembly-palette-wrap{margin-top:8px;height:175px;grid-template-rows:20px 67px 60px 18px}
+ .assembly-variant{display:block;padding:4px 6px}.assembly-variant small{font-size:9px;margin-top:2px}.assembly-variant b{font-size:11px}.assembly-variant b span{font-size:12px}
+ .assembly-sidebar{overflow:visible;margin-top:8px}.assembly-list{max-height:260px}
+ .assembly-foot{padding:7px 8px}.assembly-foot .btn{padding:10px 5px;font-size:11px}.assembly-estimate strong{font-size:19px}
+}
+@media(min-width:651px) and (max-height:550px){
+ .assembly-main{overflow-y:auto}.assembly-workspace{min-height:405px}.assembly-sidebar{min-height:405px}.assembly-head{padding-top:6px;padding-bottom:6px}
+}

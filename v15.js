@@ -2,7 +2,7 @@
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
 const money=n=>'NT$ '+n.toLocaleString('zh-TW');
 const plans={basic:{name:'基本套組',price:1199,photo:'basic.jpg'},deluxe:{name:'豪華套組',price:2499,photo:'deluxe.jpg'}};
-const modules=[{id:'step',name:'擴充踏板',desc:'增加一處階梯式跳躍空間',price:399},{id:'post',name:'替換耐磨抓柱',desc:'更換一根既有抓柱（不增加高度）',price:399},{id:'cubby',name:'加裝休息艙',desc:'增加一處躲藏、休憩的空間',price:699},{id:'hammock',name:'舒適吊床',desc:'在支撐框架之間增加休憩區',price:499}];
+const modules=[{id:'step',name:'擴充踏板',desc:'增加一處階梯式跳躍空間',price:399},{id:'post',name:'替換耐磨抓柱',desc:'更換一根既有抓柱（不增加高度）',price:399},{id:'cubby',name:'加裝休息艙',desc:'增加一處躲藏、休憩的空間',price:699},{id:'hammock',name:'舒適吊床',desc:'雙端固定於相容抓柱／平台之間',price:499}];
 const catalog={
  connector:{name:'連接配件組',price:199,category:'replacement',position:'100% 100%',desc:'用於配件更換與組裝',compat:'基本／豪華・規格待確認'},
  pad:{name:'替換休息軟墊',price:249,category:'replacement',position:'100% 47%',desc:'更換磨損或需清潔的軟墊',compat:'基本／豪華・依平台尺寸'},
@@ -19,7 +19,7 @@ const catalog={
 };
 Object.assign(catalog,MeowShop.skus);
 const categories=MeowShop.categories;
-let plan='basic', selected=new Set(), category='replacement', shopGrade='economy', seasonCollection='season', seasonTheme='all';
+let plan='basic', selected=new Set(), category='replacement', shopGrade='economy', seasonCollection='season', seasonTheme='all', seasonKind='mat';
 const cart=$('#cartDialog'),inquiry=$('#inquiryDialog'),configDialog=$('#configDialog'); let configOpener=null,returnToConfig=false; let previewing=false,cartLines=[];
 const clamp=n=>Math.max(1,Math.min(99,parseInt(n,10)||1));
 function cleanLine(x){if(!x||typeof x!=='object')return null;if(x.kind==='config'&&plans[x.plan]){let opts=modules.filter(m=>Array.isArray(x.options)&&x.options.includes(m.id)).map(m=>m.id);return {kind:'config',plan:x.plan,options:opts,qty:clamp(x.qty)}}if(x.kind==='custom'){const layout=MeowAssembly.sanitize(x.layout);return layout.length?{kind:'custom',layout,qty:clamp(x.qty)}:null}if(x.kind==='part'&&catalog[x.product])return {kind:'part',product:x.product,qty:clamp(x.qty)};return null}
@@ -38,12 +38,13 @@ function imageStyle(p){
  return 'background-image:url('+p.photo+');background-position:'+(p.position||'50% 50%')+';background-size:230% auto'
 }
 function variantCard(g){
- const p=MeowAssembly.parts[g.variants[0]],title=MeowAssembly.families[g.family].name,grade=MeowAssembly.grades[g.grade];
- return '<article class="accessory-card" data-shop-card="'+g.id+'" ><div class="accessory-pic catalog-photo" role="img" aria-label="'+grade+' '+title+'商品概念圖" style="'+imageStyle(g)+'"></div><div class="accessory-info"><span class="shop-grade-label">'+grade+' · '+p.material+'</span><h4>'+title+'</h4><p>'+g.desc+'</p><label class="shop-size-label">固定尺寸<select data-shop-size="'+g.id+'" aria-label="'+grade+' '+title+'尺寸">'+g.variants.map(t=>{const v=MeowAssembly.parts[t];return '<option value="sku-'+t+'">'+v.sizeName+'款｜'+MeowAssembly.dimText(t)+'</option>'}).join('')+'</select></label><span class="compat" data-shop-spec="'+g.id+'">'+p.material+' · '+MeowAssembly.dimText(p.type)+'</span><div class="price" data-shop-price="'+g.id+'">'+money(p.price)+'</div><div class="accessory-buy"><select aria-label="'+title+'數量" data-quantity="'+g.id+'">'+[1,2,3,4,5].map(n=>'<option>'+n+'</option>').join('')+'</select><button type="button" class="btn small" data-part="'+g.id+'">加入購物車</button></div></div></article>'
+ const A=MeowAssembly,p=A.parts[g.variants[0]],title=A.families[g.family].name,grade=A.grades[g.grade],styles=A.styleOptions(p.type);
+ const choices=styles.length>1?'<label class="shop-size-label">顏色／主題<select data-shop-style="'+g.id+'" aria-label="'+title+'顏色或主題">'+styles.map(k=>'<option value="'+k+'">'+A.styles[k].name+'</option>').join('')+'</select></label><span class="style-preview" data-style-preview="'+g.id+'" hidden></span>':'';
+ return '<article class="accessory-card" data-shop-card="'+g.id+'" ><div class="accessory-pic catalog-photo" role="img" aria-label="'+grade+' '+title+'商品概念圖" style="'+imageStyle(g)+'"></div><div class="accessory-info"><span class="shop-grade-label">'+grade+' · '+p.material+'</span><h4>'+title+'</h4><p>'+g.desc+'</p>'+choices+'<label class="shop-size-label">固定尺寸<select data-shop-size="'+g.id+'" aria-label="'+grade+' '+title+'尺寸">'+g.variants.map(t=>{const v=MeowAssembly.parts[t];return '<option value="sku-'+t+'">'+v.sizeName+'款｜'+MeowAssembly.dimText(t)+'</option>'}).join('')+'</select></label><span class="compat" data-shop-spec="'+g.id+'">'+p.material+' · '+MeowAssembly.dimText(p.type)+'</span><div class="price" data-shop-price="'+g.id+'">'+money(p.price)+'</div><div class="accessory-buy"><select aria-label="'+title+'數量" data-quantity="'+g.id+'">'+[1,2,3,4,5].map(n=>'<option>'+n+'</option>').join('')+'</select><button type="button" class="btn small" data-part="'+g.id+'">加入購物車</button></div></div></article>'
 }
 function limitedCard(p){
- const v=catalog[p.variants[0]];
- return '<article class="accessory-card"><div class="accessory-pic catalog-photo" role="img" aria-label="'+p.name+'概念照片" style="'+imageStyle(p)+'"></div><div class="accessory-info"><span class="shop-grade-label">'+p.theme+'限定 · '+p.material+'</span><h4>'+p.name+'</h4><p>'+p.desc+'</p><label class="shop-size-label">固定尺寸<select data-shop-size="'+p.id+'" aria-label="'+p.name+'尺寸">'+p.variants.map(id=>{const k=catalog[id];return '<option value="'+id+'">'+k.sizeName+'款｜'+k.dims+'</option>'}).join('')+'</select></label><span class="compat" data-shop-spec="'+p.id+'">'+v.compat+'</span><div class="price" data-shop-price="'+p.id+'">'+money(v.price)+'</div><div class="accessory-buy"><select aria-label="'+p.name+'數量" data-quantity="'+p.id+'">'+[1,2,3,4,5].map(n=>'<option>'+n+'</option>').join('')+'</select><button type="button" class="btn small" data-part="'+p.id+'">加入購物車</button></div></div></article>'
+ const v=catalog[p.variants[0]],style=MeowAssembly.styles[p.style],swatch=style?'<span class="style-preview"><i style="background:rgb('+style.rgb.join(',')+')"></i><i style="background:rgb('+style.accent.join(',')+')"></i>'+style.name+' · 搭配示意｜單件販售</span>':'';
+ return '<article class="accessory-card"><div class="accessory-pic catalog-photo" role="img" aria-label="'+p.name+'概念照片" style="'+imageStyle(p)+'"></div><div class="accessory-info"><span class="shop-grade-label">'+p.theme+'限定 · '+p.material+'</span><h4>'+p.name+'</h4><p>'+p.desc+'</p>'+swatch+'<label class="shop-size-label">固定尺寸<select data-shop-size="'+p.id+'" aria-label="'+p.name+'尺寸">'+p.variants.map(id=>{const k=catalog[id];return '<option value="'+id+'">'+k.sizeName+'款｜'+k.dims+'</option>'}).join('')+'</select></label><span class="compat" data-shop-spec="'+p.id+'">'+v.compat+'</span><div class="price" data-shop-price="'+p.id+'">'+money(v.price)+'</div><div class="accessory-buy"><select aria-label="'+p.name+'數量" data-quantity="'+p.id+'">'+[1,2,3,4,5].map(n=>'<option>'+n+'</option>').join('')+'</select><button type="button" class="btn small" data-part="'+p.id+'">加入購物車</button></div></div></article>'
 }
 function selectCategory(next){
  if(!categories[next])return;category=next;
@@ -51,19 +52,31 @@ function selectCategory(next){
  const c=categories[category];$('#categoryTitle').textContent=c.name;$('#categoryDesc').textContent=c.desc;
  const filters=$('#shopFilters'),grid=$('#accessoryGrid');
  if(category==='replacement'){
-  filters.hidden=false;filters.innerHTML='<div class="material-series" role="group" aria-label="材質系列"><button type="button" data-shop-grade="economy" aria-pressed="'+(shopGrade==='economy')+'"><strong>經濟款</strong><small>瓦楞紙抓柱・紙箱休息艙・棉布</small></button><button type="button" data-shop-grade="durable" aria-pressed="'+(shopGrade==='durable')+'"><strong>耐用款</strong><small>劍麻繩抓柱・加固布面休息艙・法蘭絨</small></button></div><p class="shop-help">兩系列皆採固定尺寸原木底板，共用規格可混合選購。紙箱抓面須搭配確認合適的承接芯件。</p>';
+  filters.hidden=false;filters.innerHTML='<div class="material-series" role="group" aria-label="材質系列"><button type="button" data-shop-grade="economy" aria-pressed="'+(shopGrade==='economy')+'"><strong>經濟款</strong><small>瓦楞紙抓柱・圓孔紙箱艙・棉布</small></button><button type="button" data-shop-grade="durable" aria-pressed="'+(shopGrade==='durable')+'"><strong>耐用款</strong><small>劍麻繩抓柱・圓孔布面艙・法蘭絨</small></button></div><p class="shop-help">兩系列共用原木底板；結構零件優先以插接、防脫鎖扣設計。實際接頭、相容性、承重及紙箱抓面芯件待確認。</p>';
   const list=MeowShop.groups.filter(p=>p.category===category&&[shopGrade,'shared'].includes(p.grade));
   // Start with the material-specific items, followed by shared structural parts.
   list.sort((a,b)=>(a.grade==='shared')-(b.grade==='shared'));
   grid.innerHTML=list.map(variantCard).join('');
  }else if(category==='seasonal'){
-  const list=MeowShop.seasons.filter(p=>p.line===seasonCollection),themes=list.map(p=>p.theme);
-  filters.hidden=false;filters.innerHTML='<div class="season-filter"><div class="shop-tabs" role="group" aria-label="限定系列"><button type="button" data-season-collection="season" aria-pressed="'+(seasonCollection==='season')+'">四季系列</button><button type="button" data-season-collection="festival" aria-pressed="'+(seasonCollection==='festival')+'">節日限定</button></div><label>主題 <select id="seasonTheme"><option value="all">全部'+(seasonCollection==='season'?'季節':'節日')+'</option>'+themes.map(t=>'<option'+(seasonTheme===t?' selected':'')+'>'+t+'</option>').join('')+'</select></label></div>';
-  grid.innerHTML=list.filter(p=>seasonTheme==='all'||p.theme===seasonTheme).map(limitedCard).join('');
+  const list=MeowShop.seasonalProducts.filter(p=>p.line===seasonCollection&&p.kind===seasonKind),themes=[...new Set(list.map(p=>p.theme))];
+  filters.hidden=false;filters.innerHTML='<div class="season-filter"><div class="shop-tabs" role="group" aria-label="限定系列"><button type="button" data-season-collection="season" aria-pressed="'+(seasonCollection==='season')+'">四季系列</button><button type="button" data-season-collection="festival" aria-pressed="'+(seasonCollection==='festival')+'">節日限定</button></div><label>主題 <select id="seasonTheme"><option value="all">全部'+(seasonCollection==='season'?'季節':'節日')+'</option>'+themes.map(t=>'<option'+(seasonTheme===t?' selected':'')+'>'+t+'</option>').join('')+'</select></label><label>商品 <select id="seasonKind">'+[['mat','睡墊／軟裝'],['bed','貓窩'],['hammock','吊床'],['post','貓抓柱']].map(([k,n])=>'<option value="'+k+'"'+(seasonKind===k?' selected':'')+'>'+n+'</option>').join('')+'</select></label></div>';
+  grid.innerHTML=list.filter(p=>seasonTheme==='all'||p.theme===seasonTheme).map(limitedCard).join('');if(seasonKind!=='mat')filters.innerHTML+='<p class="shop-help">系列照片包含搭配展示，價格為所選單件，不含其他配件。抓柱底板仍為木質。圖案與材質為概念示意。</p>';
  }else{filters.hidden=true;filters.innerHTML='';grid.innerHTML=MeowShop.groups.filter(p=>p.category===category).map(variantCard).join('')}
 }
 document.addEventListener('change',e=>{
  const t=e.target;if(t.matches('[data-shop-size]')){const card=t.dataset.shopSize,p=catalog[t.value];if(p){$('[data-shop-price="'+card+'"]').textContent=money(p.price);$('[data-shop-spec="'+card+'"]').textContent=p.compat}}
+ if(t.matches('[data-shop-style]')){
+  const id=t.dataset.shopStyle,g=MeowShop.groups.find(k=>k.id===id),size=$('[data-shop-size="'+id+'"]'),idx=size.selectedIndex,style=MeowAssembly.styles[t.value],preview=$('[data-style-preview="'+id+'"]');
+  size.innerHTML=g.variants.map(base=>{const type=MeowAssembly.styledType(base,t.value),v=MeowAssembly.parts[type];return '<option value="sku-'+type+'">'+v.sizeName+'款｜'+MeowAssembly.dimText(type)+'</option>'}).join('');size.selectedIndex=idx;
+  const photo=$('[data-shop-card="'+id+'"] .catalog-photo'),theme=MeowShop.seasons.find(p=>p.id===t.value),colorIndex=['cream','rose','sage','slate'].indexOf(t.value),row=g.family==='mat'||g.family==='pad'?0:g.family==='bed'?1:g.family==='hammock'?2:-1;
+  if(theme&&['post','bed','hammock','hammockPlatform','hammockMesh'].includes(g.family)){photo.setAttribute('style',imageStyle({photo:'accessory-themed.jpg',tile:theme.tile}));photo.setAttribute('aria-label',theme.theme+'系列搭配示意')}
+  else if(theme&&['mat','pad'].includes(g.family)){photo.setAttribute('style',imageStyle(theme));photo.setAttribute('aria-label',theme.theme+'睡墊主題概念圖')}
+  else if(colorIndex>=0&&row>=0){photo.setAttribute('style',imageStyle({photo:'accessory-colors.jpg',tile:row*4+colorIndex}));photo.setAttribute('aria-label',style.name+'商品配色示意')}
+  else {photo.setAttribute('style',imageStyle(g));photo.setAttribute('aria-label',MeowAssembly.families[g.family].name+'商品概念圖')}
+  const p=catalog[size.value];$('[data-shop-price="'+id+'"]').textContent=money(p.price);$('[data-shop-spec="'+id+'"]').textContent=p.compat;
+  preview.hidden=!style.rgb;preview.innerHTML=style.rgb?'<i style="background:rgb('+style.rgb.join(',')+')"></i>'+(style.accent?'<i style="background:rgb('+style.accent.join(',')+')"></i>':'')+style.name+' · 配色示意':'';
+ }
+ if(t.id==='seasonKind'){seasonKind=t.value;selectCategory('seasonal')}
  if(t.id==='seasonTheme'){seasonTheme=t.value;selectCategory('seasonal')}
 });
 document.addEventListener('click',e=>{

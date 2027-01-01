@@ -57,7 +57,7 @@
   @media(max-width:420px){#inquiryDialog{padding:20px}.inquiry-confirmation .dialog-actions{gap:8px}.inquiry-confirmation .dialog-actions>*{min-width:0;padding:10px 12px;font-size:13px}}
 </style>
 <link rel="stylesheet" href="v15.css?v=2.0.0">
-<link rel="stylesheet" href="builder.css?v=2.2">
+<link rel="stylesheet" href="builder.css?v=2.3">
 </head>
 <body>
 <div class="topline">Meow Space 模組化貓家具｜為你和貓咪的日常多留一點空間</div>
@@ -78,7 +78,7 @@
   <div class="product-grid">
    <article class="product"><div class="product-art basic"><img src="basic.jpg" alt="基本套組概念示意：底座、抓柱、休息平台" loading="lazy" decoding="async"><span class="tag">小宅首選</span></div><div class="product-info"><h3>基本套組</h3><p>底座、抓柱、休息平台及連接配件，適合首次購買與小坪數單貓家庭。</p><div class="price"><small>NT$</small> 1,199</div><button class="btn" data-config="basic" type="button" aria-haspopup="dialog" aria-controls="configDialog">查看商品・客製選購</button></div></article>
    <article class="product"><div class="product-art luxe"><img src="deluxe.jpg" alt="豪華套組概念示意：多層平台、抓柱、休息艙" loading="lazy" decoding="async"><span class="tag">彈性擴充</span></div><div class="product-info"><h3>豪華套組</h3><p>從基本款增加踏板、休憩艙或第二個休息平台，打造更豐富的活動路線。</p><div class="price"><small>NT$</small> 2,499 <em>起</em></div><button class="btn" data-config="deluxe" type="button" aria-haspopup="dialog" aria-controls="configDialog">查看商品・客製選購</button></div></article>
-   <article class="product assembly-product"><div class="product-art"><canvas id="assemblyCardPreview" width="640" height="480" role="img" aria-label="自由組裝的 3D 模型客製配置範例"></canvas><span class="tag">自由設計</span></div><div class="product-info"><h3>自由組裝</h3><p>挑選固定尺寸配件，拖曳並自動接合；即時預覽專屬貓跳台與總價。</p><div class="price"><small>NT$</small> 129 <em>起・依零件計價</em></div><button class="btn" id="assemblyCardButton" type="button" data-assembly-open aria-haspopup="dialog" aria-controls="assemblyDialog">開始自由組裝</button></div></article>
+   <article class="product assembly-product"><div class="product-art"><canvas id="assemblyCardPreview" width="640" height="480" role="img" aria-label="自由組裝的 3D 模型客製配置範例"></canvas><span class="tag">自由設計</span></div><div class="product-info"><h3>自由組裝</h3><p>挑選固定尺寸、材質及主題配件，拖曳卡接；即時預覽專屬貓跳台與總價。</p><div class="price"><small>NT$</small> 129 <em>起・依零件計價</em></div><button class="btn" id="assemblyCardButton" type="button" data-assembly-open aria-haspopup="dialog" aria-controls="assemblyDialog">開始自由組裝</button></div></article>
    <article class="product"><div class="product-art parts"><img src="parts.jpg" alt="可替換的抓柱與木質平台概念示意" loading="lazy" decoding="async"><span class="tag">永續設計</span></div><div class="product-info"><h3>單件零件與配件</h3><p>抓柱、平台或擴充模組可單獨選購，磨損時只換需要更換的部分。</p><div class="price"><small>NT$</small> 129 <em>起</em></div><a class="btn secondary" href="#accessories">逛逛配件商城</a></div></article>
   </div>
  </div></section>
@@ -88,7 +88,7 @@
   <button class="category-card active" data-category="replacement" aria-pressed="true"><div class="category-picture category-basic" aria-hidden="true"></div><span><strong>基本替換配件</strong><small>經濟款・耐用款</small></span></button>
   <button class="category-card" data-category="upgrade" aria-pressed="false"><img src="upgrade.jpg" alt="功能升級配件概念照" loading="lazy"><span><strong>功能升級配件</strong><small>擴充休憩空間</small></span></button>
   <button class="category-card" data-category="sleep" aria-pressed="false"><div class="category-picture category-sleep" aria-hidden="true"></div><span><strong>睡墊與貓窩</strong><small>日常舒適系列</small></span></button>
-  <button class="category-card" data-category="seasonal" aria-pressed="false"><div class="category-picture category-season" aria-hidden="true"></div><span><strong>季節與節日限定</strong><small>四季・八個節日主題</small></span></button>
+  <button class="category-card" data-category="seasonal" aria-pressed="false"><div class="category-picture category-season" aria-hidden="true"></div><span><strong>季節與節日限定</strong><small>睡墊・貓窩・吊床・抓柱</small></span></button>
  </div>
  <div class="accessory-head"><h3 id="categoryTitle">基本替換配件</h3><span id="categoryDesc">選擇材質系列與固定尺寸。</span></div>
  <div id="shopFilters" class="shop-filters"></div><div class="accessory-grid" id="accessoryGrid"></div>
@@ -123,7 +123,7 @@
   <details><summary>搬家後可以重新組裝嗎？</summary><p>可以。模組化設計的核心是拆裝與重新配置，讓使用者依新的居住空間調整組合。</p></details>
   <details><summary>抓柱磨損需要購買新的整座跳台嗎？</summary><p>不需要。可依照零件編號和相容規格更換對應抓柱、平台或擴充模組。</p></details>
   <details><summary>多貓家庭適合哪一種？</summary><p>建議評估豪華套組或擴充方案，依貓咪數量、活動習慣與空間選擇適合的配置。</p></details>
-  <details><summary>有提供配送、尺寸及承重資訊嗎？</summary><p>正式規格、經測試的安全配置、配送方式及完整配件價格仍待確認；本網站為品牌提案展示版本。</p></details>
+  <details><summary>配件如何組裝及拆卸？</summary><p>規劃底板、抓柱及平台以插接卡扣與二次防脫鎖定為主；吊床採短織帶或平台專用扣，透明太空艙須雙柱支撐。不以旋轉螺紋為主要組裝方式。商品仍屬設計概念，接頭、承重、穩定及防夾須實測確認。</p></details><details><summary>有提供配送、尺寸及承重資訊嗎？</summary><p>正式規格、經測試的安全配置、配送方式及完整配件價格仍待確認；本網站為品牌提案展示版本。</p></details>
  </div></div></section>
  <div class="wrap" id="contact"><div class="cta"><div><h2>讓小宅，也住得下大大的幸福。</h2><p>告訴我們你的空間需求，從適合的模組配置開始。</p></div><button class="btn" data-inquiry="客製化配置">規劃我的喵天地 →</button></div></div>
 </main>
@@ -174,7 +174,7 @@
 <dialog id="assemblyDialog" aria-labelledby="assemblyTitle">
  <div class="assembly-frame">
   <div class="assembly-head">
-   <div><h2 id="assemblyTitle">自由組裝｜我的貓跳台</h2><p>選擇固定尺寸配件，直接拖曳組合。</p></div>
+   <div><h2 id="assemblyTitle">自由組裝｜我的貓跳台</h2><p>選擇固定尺寸配件，直接拖曳卡接；吊床、太空艙需雙端承接。</p></div>
    <div class="assembly-head-actions">
     <button class="assembly-tool" id="assemblyUndo" type="button">↶ 復原</button>
     <button class="assembly-tool" id="assemblyRedo" type="button">↷ 重做</button>
@@ -198,7 +198,7 @@
       <canvas id="assemblyCanvas" width="960" height="580" tabindex="0" role="application" aria-label="互動 3D 配置圖；點選並拖曳配件至承接位置"></canvas>
       <div class="assembly-empty" id="assemblyEmpty"><strong>從底座開始設計</strong>下方選擇原木底座及尺寸，再加入其他配件。</div>
      </div>
-     <div class="assembly-stage-bottom"><span id="assemblyStatus" role="status" aria-live="polite">直接拖曳配件；鬆開時自動貼合承接面。</span></div>
+     <div class="assembly-stage-bottom"><span id="assemblyStatus" role="status" aria-live="polite">直接拖曳配件；鬆開時自動貼合承接面。</span><button id="assemblyAssist" class="assembly-assist" type="button" hidden>建立相容支架</button></div>
     </section>
     <div class="assembly-palette-wrap">
      <div class="assembly-palette-heading"><h3>新增配件</h3><div id="assemblyGrade" class="assembly-grade" role="group" aria-label="材質系列"></div></div>
@@ -212,7 +212,7 @@
     <div class="assembly-side-card">
      <h3>已選配件</h3><div class="assembly-selection-title" id="assemblySelectionName">尚未選取配件</div>
      <p class="assembly-selection-hint" id="assemblySelectionSpec">點選模型或清單</p>
-     <p class="assembly-mount" id="assemblySelectionMount"></p>
+     <p class="assembly-mount" id="assemblySelectionMount"></p><label class="selection-style">更換顏色／主題 <select id="assemblySelectedStyle" aria-label="更換已選配件顏色或主題" disabled><option>不適用</option></select></label>
      <div class="assembly-actions-grid"><button class="assembly-tool" data-assembly-control id="assemblyRotate" type="button">旋轉 90°</button><button class="assembly-tool" data-assembly-control id="assemblyDuplicate" type="button">複製</button><button class="assembly-tool danger" data-assembly-control id="assemblyDelete" type="button">移除</button></div>
     </div>
     <div class="assembly-side-card assembly-list-card"><h3>我的配置清單 <span id="assemblyCount" aria-live="polite">0 件</span></h3><div id="assemblyList" class="assembly-list"></div></div>
@@ -224,10 +224,10 @@
 <dialog id="cartDialog"><div class="dialog-head"><h2>我的購物車</h2><button class="close" aria-label="關閉購物車" data-close>×</button></div><p class="notice">這是購物流程展示，不會收款、建立真實訂單或寄送商品。</p><div id="cartContent"></div><div class="dialog-actions"><button class="btn full" id="previewOrder">查看選購摘要</button></div></dialog>
 <dialog id="inquiryDialog"><form id="inquiryForm"><div class="dialog-head"><h2>選購諮詢</h2><button class="close" type="button" aria-label="關閉諮詢" data-close>×</button></div><div id="inquiryFields"><p class="notice">選擇需求後即可產生諮詢摘要。目前尚未連接客服系統。</p><label class="form-label" for="needs">想了解的方案</label><select class="form-field" id="needs"><option>基本套組</option><option>豪華套組</option><option>單件零件與配件</option><option>客製化配置</option><option>自由組裝</option><option>未確定配置</option></select><label class="form-label" for="cats">家中貓咪數量</label><select class="form-field" id="cats"><option>1 隻</option><option>2 隻</option><option>3 隻以上</option></select><label class="form-label" for="space">空間需求（選填）</label><input class="form-field" id="space" placeholder="例如：套房、牆角、希望方便搬家" maxlength="120"><div class="dialog-actions"><button class="btn full" type="submit">產生諮詢摘要</button></div></div><section id="inquiryResult" class="inquiry-confirmation" hidden tabindex="-1" aria-labelledby="summaryHeading"><h3 id="summaryHeading">✓ 諮詢摘要已產生</h3><p style="font-size:13px;color:var(--muted);margin:0">以下是你選擇的需求，可直接複製摘要保存。</p><dl class="inquiry-summary"><div><dt>選購方案</dt><dd id="summaryNeeds"></dd></div><div><dt>貓咪數量</dt><dd id="summaryCats"></dd></div><div><dt>空間需求</dt><dd id="summarySpace"></dd></div></dl><p class="notice">本摘要尚未傳送至客服，目前僅供選購展示及自行保存。</p><div class="dialog-actions"><button class="btn secondary" type="button" id="editInquiry">返回修改</button><button class="btn" type="button" id="copyInquiry">複製摘要</button></div><p id="copyStatus" role="status" aria-live="polite"></p></section></form></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="builder-model.js?v=2.2"></script>
-<script src="builder-placement.js?v=2.2"></script>
-<script src="shop-v22.js?v=2.2"></script>
-<script src="v15.js?v=2.2"></script>
-<script src="builder.js?v=2.2"></script>
+<script src="builder-model.js?v=2.3"></script>
+<script src="builder-placement.js?v=2.3"></script>
+<script src="shop-v23.js?v=2.3"></script>
+<script src="v15.js?v=2.3"></script>
+<script src="builder.js?v=2.3"></script>
 </body>
 </html>

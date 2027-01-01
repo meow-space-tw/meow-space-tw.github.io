@@ -4,8 +4,8 @@ const A=root.MeowAssembly;
 const group=(id,family,grade,tile,desc,category)=>({id,family,grade,tile,photo:'accessory-materials.jpg',desc,category,variants:Object.keys(A.sizes).map(s=>A.typeFor(family,s,grade))});
 const groups=[
  group('base','base','shared',6,'固定尺寸原木底板；兩個系列皆使用。','replacement'),
- group('post-e','post','economy',0,'瓦楞紙抓面，可規劃單獨替換磨損部位。','replacement'),
- group('post-d','post','durable',1,'劍麻繩抓面，適合偏好較耐用抓材的家庭。','replacement'),
+ group('post-e','post','economy',0,'瓦楞紙抓面；統一外徑 14 cm，僅高度不同，可單獨替換。','replacement'),
+ group('post-d','post','durable',1,'劍麻繩抓面；統一外徑 14 cm，僅高度不同。','replacement'),
  {...group('cubby-e','cubby','economy',4,'瓦楞紙箱方形艙，正面圓入口、側邊大小圓孔採光與通風。','replacement'),photo:'accessory-connections.jpg'},
  {...group('cubby-d','cubby','durable',5,'加固布面方形艙，大小圓孔方便觀察外面及採光。','replacement'),photo:'accessory-connections.jpg'},
  group('pad-e','pad','economy',4,'棉布表層，清爽日常使用。','replacement'),
@@ -49,7 +49,7 @@ for(const p of seasons){
  for(const [kind,family,label,grade] of [['bed','bed','柔軟貓窩','durable'],['hammock','hammock','雙柱吊床','shared'],['post','post','劍麻繩抓柱','durable']]){
    const style=A.styles[p.id],variants=Object.keys(A.sizes).map(k=>'sku-'+A.styledType(A.typeFor(family,k,grade),p.id));
    const first=skus[variants[0]];
-   themedProducts.push({...p,id:'theme-'+kind+'-'+p.id,kind,name:style.name+'・'+label,material:A.parts[variants[0].slice(4)].material,variants,price:first.price,style:p.id,photo:'accessory-themed.jpg',desc:kind==='post'?'主題配色劍麻抓面；木質端部採卡接設計。':kind==='hammock'?'節日配色／圖案的可拆吊布，雙端固定於抓柱。':'主題配色／圖案的低邊貓窩，可獨立使用。'});
+   themedProducts.push({...p,id:'theme-'+kind+'-'+p.id,kind,name:style.name+'・'+label,material:A.parts[variants[0].slice(4)].material,variants,price:first.price,style:p.id,photo:'accessory-themed.jpg',desc:kind==='post'?'主題配色劍麻抓面；統一外徑 14 cm，僅高度不同，木質端部採卡接設計。':kind==='hammock'?'節日配色／圖案的可拆吊布，雙端固定於抓柱。':'主題配色／圖案的低邊貓窩，可獨立使用。'});
  }
 }
 const seasonalProducts=[...seasons,...themedProducts];

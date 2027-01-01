@@ -6,7 +6,7 @@
   const CM=25, sizes={s:'小',m:'中',l:'大'};
   const families={
     base:{name:'原木底座',short:'原木底座',note:'放在地面，承接後續配件。',rows:[[65,45,4,399],[100,65,4,499],[125,80,5,699]]},
-    post:{name:'貓抓柱',short:'貓抓柱',note:'自動貼齊承接面；承重芯件及接合方式待確認。',rows:[[12,12,30,299],[14,14,45,399],[16,16,60,499]],economy:[179,249,329],materials:['瓦楞紙抓面','劍麻繩抓面']},
+    post:{name:'貓抓柱',short:'貓抓柱',note:'全系列外徑統一 Ø 14 cm；僅高度不同，接頭規格仍待驗證。',rows:[[14,14,30,299],[14,14,45,399],[14,14,60,499]],economy:[179,249,329],materials:['瓦楞紙抓面','劍麻繩抓面']},
     shelf:{name:'原木休息平台',short:'休息平台',note:'可放在抓柱頂端或足夠大的承接面。',rows:[[35,30,3,249],[45,35,3,299],[60,45,4,399]]},
     step:{name:'擴充踏板',short:'擴充踏板',note:'可吸附到抓柱頂端或足夠大的承接面。',rows:[[25,25,3,299],[35,30,3,399],[45,35,4,499]]},
     cubby:{name:'採光圓孔休息艙',short:'圓孔休息艙',note:'須完整落在承接面；艙頂不得堆疊其他配件。',rows:[[35,32,32,599],[45,40,38,699],[55,45,42,899]],economy:[299,399,499],materials:['加厚瓦楞紙箱','加固布面結構']},
@@ -27,8 +27,9 @@
     const [width,depth,height,price]=f.rows[i];
     for(const grade of f.economy?['durable','economy']:['shared']){
       const type=typeFor(family,size,grade),mat=grade==='economy'?f.materials[0]:grade==='durable'?f.materials[1]:sharedMaterials[family];
-      const name=(f.economy?grades[grade]+'・':'')+f.name+'（'+sizes[size]+'）';
-      parts[type]={type,family,size,sizeName:sizes[size],name,shortName:f.short,grade,material:mat,price:grade==='economy'?f.economy[i]:price,w:width/CM,d:depth/CM,h:height/CM,width,depth,height};
+      const sizeName=family==='post'?{s:'短',m:'中',l:'長'}[size]:sizes[size];
+      const name=(f.economy?grades[grade]+'・':'')+f.name+'（'+sizeName+'）';
+      parts[type]={type,family,size,sizeName,name,shortName:f.short,grade,material:mat,price:grade==='economy'?f.economy[i]:price,w:width/CM,d:depth/CM,h:height/CM,width,depth,height};
     }
   });
   const styles={

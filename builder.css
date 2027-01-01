@@ -123,3 +123,7 @@ html:has(#assemblyDialog[open]){overflow:hidden}
 }
 @media(max-width:900px){.assembly-side-estimate{padding:7px 8px}.assembly-side-estimate strong{font-size:17px}.assembly-side-estimate span{font-size:10px}.assembly-selection-hint{font-size:10px}.assembly-side-card{padding:9px}.assembly-actions-grid .assembly-tool{font-size:9px}.assembly-selection-title{font-size:14px}}
 @media(max-width:650px){.assembly-side-estimate{display:none}.assembly-list-card{min-height:auto}.assembly-sidebar .assembly-side-card{padding:12px}.assembly-actions-grid .assembly-tool{font-size:11px;padding:8px 3px}.assembly-move-btn{padding:9px 4px}}
+.assembly-stage-bottom{flex-wrap:wrap}
+.assembly-stage-bottom .assembly-warning{flex:0 0 100%;margin:0;padding:2px 0 0;background:transparent;border-radius:0;white-space:normal!important;line-height:1.3;font-size:10px}
+.assembly-stage-bottom .assembly-warning[hidden]{display:none}
+@media(max-width:650px){.assembly-head{position:relative;display:block;padding:10px 43px 8px 12px}.assembly-head h2{font-size:19px;line-height:1.25}.assembly-head-actions{margin-top:5px;justify-content:flex-start}.assembly-head-actions .assembly-tool{padding:5px 9px;font-size:11px}.assembly-close{position:absolute;right:9px;top:10px}.assembly-stage-bottom .assembly-warning{font-size:9px}}

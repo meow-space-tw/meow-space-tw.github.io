@@ -57,7 +57,7 @@
   @media(max-width:420px){#inquiryDialog{padding:20px}.inquiry-confirmation .dialog-actions{gap:8px}.inquiry-confirmation .dialog-actions>*{min-width:0;padding:10px 12px;font-size:13px}}
 </style>
 <link rel="stylesheet" href="v15.css?v=2.0.0">
-<link rel="stylesheet" href="builder.css?v=2.0.1">
+<link rel="stylesheet" href="builder.css?v=2.0.2">
 </head>
 <body>
 <div class="topline">Meow Space 模組化貓家具｜為你和貓咪的日常多留一點空間</div>
@@ -194,7 +194,7 @@
       <canvas id="assemblyCanvas" width="960" height="580" tabindex="0" role="application" aria-label="互動 3D 配置圖；拖曳移動零件，使用方向鍵微調"></canvas>
       <div class="assembly-empty" id="assemblyEmpty"><strong>從空白開始設計</strong>先從下方加入原木底座，再挑選抓柱與休息模組。</div>
      </div>
-     <div class="assembly-stage-bottom"><span>拖曳配件移動位置／點空白格也可定位 · 選取後用右側調整高度</span><span>概念格線，非實際尺寸</span></div>
+     <div class="assembly-stage-bottom"><span>拖曳配件移動位置／點空白格也可定位 · 選取後調整高度</span><span>概念格線，非實際尺寸</span><span id="assemblyWarning" class="assembly-warning" hidden></span></div>
     </section>
     <div class="assembly-palette-wrap"><div class="assembly-palette-heading"><h3>新增配件</h3><span>點選加入，可重複新增 · 左右滑動查看更多</span></div><div class="assembly-palette" id="assemblyPalette" aria-label="可自由加入的配件"></div></div>
    </div>
@@ -212,7 +212,7 @@
      </div>
      <p id="assemblyStatus" class="assembly-status" role="status" aria-live="polite"></p>
     </div>
-    <div class="assembly-side-card assembly-list-card"><h3>我的配置清單 <span id="assemblyCount" aria-live="polite">0 件配件</span></h3><div id="assemblyList" class="assembly-list"></div><p id="assemblyMaterials" class="assembly-materials" hidden></p><p id="assemblyWarning" class="assembly-warning" hidden></p></div>
+    <div class="assembly-side-card assembly-list-card"><h3>我的配置清單 <span id="assemblyCount" aria-live="polite">0 件配件</span></h3><div id="assemblyList" class="assembly-list"></div><p id="assemblyMaterials" class="assembly-materials sr-only" hidden></p></div>
    </aside>
   </div>
   <div class="assembly-foot"><div class="assembly-estimate"><small>預估商品總價</small><strong id="assemblyTotal" aria-live="polite">NT$ 0</strong></div><button class="btn secondary" id="assemblyExport" type="button" disabled>下載配置圖</button><button class="btn" id="assemblyBuy" type="button" disabled>將設計加入購物車</button><p class="preview-note">配置草稿自動儲存於此瀏覽器。所有位置均為概念示意，可能出現尚未支撐或相容的配置，正式尺寸、固定方式、承重及售價皆待確認；目前僅供企劃展示，無實際付款。</p></div>
@@ -221,7 +221,7 @@
 <dialog id="cartDialog"><div class="dialog-head"><h2>我的購物車</h2><button class="close" aria-label="關閉購物車" data-close>×</button></div><p class="notice">這是購物流程展示，不會收款、建立真實訂單或寄送商品。</p><div id="cartContent"></div><div class="dialog-actions"><button class="btn full" id="previewOrder">查看選購摘要</button></div></dialog>
 <dialog id="inquiryDialog"><form id="inquiryForm"><div class="dialog-head"><h2>選購諮詢</h2><button class="close" type="button" aria-label="關閉諮詢" data-close>×</button></div><div id="inquiryFields"><p class="notice">選擇需求後即可產生諮詢摘要。目前尚未連接客服系統。</p><label class="form-label" for="needs">想了解的方案</label><select class="form-field" id="needs"><option>基本套組</option><option>豪華套組</option><option>單件零件與配件</option><option>客製化配置</option><option>自由組裝</option><option>未確定配置</option></select><label class="form-label" for="cats">家中貓咪數量</label><select class="form-field" id="cats"><option>1 隻</option><option>2 隻</option><option>3 隻以上</option></select><label class="form-label" for="space">空間需求（選填）</label><input class="form-field" id="space" placeholder="例如：套房、牆角、希望方便搬家" maxlength="120"><div class="dialog-actions"><button class="btn full" type="submit">產生諮詢摘要</button></div></div><section id="inquiryResult" class="inquiry-confirmation" hidden tabindex="-1" aria-labelledby="summaryHeading"><h3 id="summaryHeading">✓ 諮詢摘要已產生</h3><p style="font-size:13px;color:var(--muted);margin:0">以下是你選擇的需求，可直接複製摘要保存。</p><dl class="inquiry-summary"><div><dt>選購方案</dt><dd id="summaryNeeds"></dd></div><div><dt>貓咪數量</dt><dd id="summaryCats"></dd></div><div><dt>空間需求</dt><dd id="summarySpace"></dd></div></dl><p class="notice">本摘要尚未傳送至客服，目前僅供選購展示及自行保存。</p><div class="dialog-actions"><button class="btn secondary" type="button" id="editInquiry">返回修改</button><button class="btn" type="button" id="copyInquiry">複製摘要</button></div><p id="copyStatus" role="status" aria-live="polite"></p></section></form></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="builder-model.js?v=2.0.1"></script>
+<script src="builder-model.js?v=2.0.2"></script>
 <script src="v15.js?v=2.0.0"></script>
 <script src="builder.js?v=2.0.1"></script>
 </body>

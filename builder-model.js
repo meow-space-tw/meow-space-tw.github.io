@@ -57,7 +57,8 @@
       case 'post':cyl(0,0,0,.26,h,PAL.rope,20,'rope');cyl(0,0,0,.275,.075,PAL.edge,16,'');cyl(0,h-.075,0,.275,.075,PAL.edge,16,'');break;
       case 'cubby': {
         let wall=.13;
-        box(0,0,0,w,wall,d);box(0,h-wall,0,w,wall,d);box(-w/2+wall/2,wall,0,wall,h-2*wall,d);box(w/2-wall/2,wall,0,wall,h-2*wall,d);box(0,wall,-d/2+wall/2,w-2*wall,h-2*wall,wall,PAL.inside);
+        box(0,0,0,w,wall,d);box(0,h-wall,0,w,wall,d);box(-w/2+wall/2,wall,0,wall,h-2*wall,d);box(w/2-wall/2,wall,0,wall,h-2*wall,d);box(0,wall,-d/2+wall/2,w-2*wall,h-2*wall,wall,PAL.wood);
+        face([[-w/2+wall,wall,-d/2+wall+.001],[w/2-wall,wall,-d/2+wall+.001],[w/2-wall,h-wall,-d/2+wall+.001],[-w/2+wall,h-wall,-d/2+wall+.001]],PAL.inside);
         const radius=.49,cy=.63,fy=h-wall;box(-(w/2+radius)/2,wall,d/2-wall/2,w/2-radius,h-2*wall,wall);box((w/2+radius)/2,wall,d/2-wall/2,w/2-radius,h-2*wall,wall);
         for(let i=0;i<14;i++){let x0=-radius+i*2*radius/14,x1=x0+2*radius/14,y0=cy+Math.sqrt(Math.max(0,radius*radius-x0*x0)),y1=cy+Math.sqrt(Math.max(0,radius*radius-x1*x1)),z=d/2;face([[x0,y0,z],[x1,y1,z],[x1,fy,z],[x0,fy,z]],PAL.wood,'edge');face([[x1,y1,z-wall],[x0,y0,z-wall],[x0,fy,z-wall],[x1,fy,z-wall]],PAL.inside);face([[x0,y0,z-wall],[x1,y1,z-wall],[x1,y1,z],[x0,y0,z]],PAL.edge)}
         break;}
